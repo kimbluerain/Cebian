@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { announcePresent, subscribeSuppress } from '@/lib/page-actions/channel';
 import { FloatingBall } from './FloatingBall';
 import { SelectionToolbar } from './SelectionToolbar';
+import { useAppLocale } from '@/hooks/useAppLocale';
+import { isRtlLocale } from '@/lib/i18n-runtime';
 
 /**
  * 是否应隐藏页面注入 UI：
@@ -34,12 +36,13 @@ function useSuppressed(): boolean {
 
 /** 页面注入 UI 根：承载悬浮球与划词工具条，取词 / 录制时整体隐藏。 */
 export function PageActionsApp() {
+  const locale = useAppLocale();
   const suppressed = useSuppressed();
   if (suppressed) return null;
   return (
-    <>
+    <div dir={isRtlLocale(locale) ? 'rtl' : 'ltr'} style={{ display: 'contents' }}>
       <FloatingBall />
       <SelectionToolbar />
-    </>
+    </div>
   );
 }

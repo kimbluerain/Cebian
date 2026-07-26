@@ -5,6 +5,7 @@ import { ConfirmOutlet } from '@/components/dialogs/confirm-outlet';
 import { SettingsRoutes } from '@/entrypoints/sidepanel/pages/settings';
 import { useStorageItem } from '@/hooks/useStorageItem';
 import { themePreference } from '@/lib/persistence/storage';
+import { useAppLocale } from '@/hooks/useAppLocale';
 
 function resolveTheme(pref: 'dark' | 'light' | 'system'): 'dark' | 'light' {
   if (pref !== 'system') return pref;
@@ -23,6 +24,7 @@ function applyTheme(resolved: 'dark' | 'light') {
  * navigation and can be opened from the sidepanel's "open in new tab" button.
  */
 export default function App() {
+  useAppLocale();
   const [theme] = useStorageItem(themePreference, 'system');
   const [themeReady, setThemeReady] = useState(false);
 

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Key, MessageSquare, FileText, Blocks, Brain, Plug, Info, DatabaseBackup, HardDrive, Sliders, MousePointerClick } from 'lucide-react';
+import { Key, MessageSquare, FileText, Blocks, Brain, Plug, Info, DatabaseBackup, HardDrive, Sliders, MousePointerClick, Languages } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/i18n';
 
@@ -16,6 +16,7 @@ export interface SectionNavItem {
 }
 
 export const SETTINGS_SECTIONS: SectionNavItem[] = [
+  { path: 'general', getLabel: () => t('settings.nav.general'), icon: Languages },
   { path: 'providers', getLabel: () => t('settings.nav.providers'), icon: Key },
   { path: 'instructions', getLabel: () => t('settings.nav.instructions'), icon: MessageSquare },
   { path: 'prompts', getLabel: () => t('settings.nav.prompts'), icon: FileText },

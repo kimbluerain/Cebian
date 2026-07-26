@@ -94,6 +94,7 @@ pageActions:
 settings:
   nav:
     aria: "設定導覽"
+    general: "一般"
     providers: "AI 供應商"
     instructions: "指引"
     prompts: "提示詞"
@@ -105,6 +106,12 @@ settings:
     storage: "檔案系統"
     advanced: "進階"
     about: "關於"
+  general:
+    title: "一般"
+    description: "選擇 Cebian 介面及 AI 操作回應所使用的語言。"
+    language:
+      title: "語言"
+      system: "跟隨瀏覽器"
   providers:
     title: "AI 供應商"
   storage:

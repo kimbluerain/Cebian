@@ -1,0 +1,830 @@
+# Cebian extension i18n — English (default).
+# Edit this file along with locales/zh_CN.yml and locales/zh_TW.yml.
+# See .agents/skills/i18n-naming/SKILL.md.
+
+# ─── Manifest (flat top-level keys, see skill "Manifest localization") ───
+extName: "Cebian · ИИ-агент для боковой панели с открытым исходным кодом"
+extDescription: "ИИ-агент для боковой панели. Свой ключ (OpenAI/Anthropic/Google), без аккаунта. Выбор элементов, MCP-инструменты, навыки. AGPL-3.0, локальное хранение данных."
+actionTitle: "Открыть боковую панель Cebian"
+
+# ─── Common (reused across the UI) ───
+common:
+  newChat: "Новый чат"
+  send: "Отправить"
+  history: "История"
+  # History list date groupings (by last-activity time)
+  historyGroup:
+    today: "Сегодня"
+    week: "Предыдущие 7 дней"
+    month: "Предыдущие 30 дней"
+    older: "Старше"
+  toggleTheme: "Переключить тему"
+  settings: "Настройки"
+  back: "Назад"
+  openInNewTab: "Открыть в новой вкладке"
+  loading: "Загрузка…"
+  cancel: "Отмена"
+  confirm: "Подтвердить"
+  save: "Сохранить"
+  delete: "Удалить"
+  rename: "Переименовать"
+  edit: "Редактировать"
+  add: "Добавить"
+  headers:
+    keyPlaceholder: "Название заголовка"
+    valuePlaceholder: "Значение заголовка"
+    add: "Добавить заголовок"
+    remove: "Удалить заголовок"
+  code: "Код"
+  copy: "Копировать"
+  copied: "Скопировано"
+  copyFailed: "Не удалось скопировать"
+  speak: "Читать вслух"
+  stopSpeaking: "Остановить чтение"
+  # $1 = code language label (e.g. "Ts", "Python")
+  speakCodeSkipped: "Пропущен блок кода $1"
+  speakCodeSkippedPlain: "Блок кода пропущен"
+  download: "Скачать"
+  downloadFailed: "Загрузка не удалась"
+  newFile: "Новый файл"
+  newFolder: "Новая папка"
+  search: "Поиск"
+  searchPlaceholder: "Поиск…"
+  moreActions: "Дополнительные действия"
+  empty:
+    history: "Пока нет истории"
+    folder: "Пустая папка"
+  time:
+    justNow: "Прямо сейчас"
+    # Time labels intentionally use abbreviations (min/h/d/mo/y) to avoid
+    # English plural-vs-singular branching at the call site ("1 min ago"
+    # reads naturally without a separate 0/1/n map).
+    # $1 = number of minutes
+    minutesAgo: "$1 мин. назад"
+    # $1 = number of hours
+    hoursAgo: "$1 ч назад"
+    # $1 = number of days
+    daysAgo: "$1 дн. назад"
+    # $1 = number of months
+    monthsAgo: "$1 мес. назад"
+    # $1 = number of years
+    yearsAgo: "$1 г. назад"
+  session:
+    deleteConfirmTitle: "Удалить чат?"
+    # $1 = session title
+    deleteConfirmDescription: "«$1» и файлы его рабочей области будут безвозвратно удалены. Это невозможно отменить."
+    running: "Агент работает"
+    # $1 = message count
+    messageCount:
+      0: "Нет сообщений"
+      1: "1 сообщение"
+      n: "$1 сообщений"
+
+# ─── In-page injected UI (floating ball, selection toolbar) ───
+pageActions:
+  ball:
+    tooltip: "Открыть или закрыть боковую панель Cebian"
+  toolbar:
+    explain: "Объяснить"
+    translate: "Перевести"
+    summarize: "Кратко изложить"
+  result:
+    loading: "Думаю…"
+    error: "Что-то пошло не так. Пожалуйста, попробуйте еще раз."
+    close: "Закрыть"
+    continue: "Продолжить в боковой панели"
+
+# ─── Settings hub ───
+settings:
+  nav:
+    aria: "Навигация по настройкам"
+    general: "Общие"
+    providers: "Поставщики ИИ"
+    instructions: "Инструкции"
+    prompts: "Промпты"
+    skills: "Навыки"
+    memory: "Память"
+    mcp: "MCP Серверы"
+    pageInteraction: "Взаимодействие со страницей"
+    backup: "Резервное копирование и восстановление"
+    storage: "Файловая система"
+    advanced: "Дополнительно"
+    about: "О приложении"
+  general:
+    title: "Общие"
+    description: "Выберите язык, используемый в Cebian и для ответов ИИ."
+    language:
+      title: "Язык"
+      system: "Следовать за браузером"
+  providers:
+    title: "Поставщики ИИ"
+  storage:
+    title: "Файловая система"
+    used: "Используемое пространство"
+    usedError: "Не удалось рассчитать"
+    openBrowser: "Открыть файловый браузер"
+    description: "Просматривайте файлы, созданные ИИ, упорядоченные по диалогам. Браузер доступен только для чтения — для экспорта используйте кнопку загрузки."
+  about:
+    title: "О приложении"
+    tagline: "ИИ-помощник для боковой панели браузера"
+    feedback: "Обратная связь"
+    checkUpdate: "Проверить обновления"
+    checking: "Проверка…"
+    upToDate: "Вы используете последнюю версию"
+    # $1 = new version string (e.g. "1.2.3")
+    updateAvailable: "Доступна новая версия v$1"
+    viewInstallGuide: "Посмотреть руководство по установке"
+    checkFailed: "Проверка обновлений не удалась"
+    followAuthor: "Подписаться на автора"
+    socials:
+      wechat: "Официальный аккаунт WeChat"
+      wechatHandle: "一只猫头猫"
+      bilibili: "Bilibili"
+      bilibiliHandle: "不想睡觉猫头猫"
+      xiaohongshu: "Xiaohongshu"
+      xiaohongshuHandle: "一只猫头猫"
+      x: "X"
+      xHandle: "@maotoumao0_0"
+  advanced:
+    title: "Дополнительно"
+    compaction:
+      label: "Модель сжатия контекста"
+      hint: "Модель для автоматического сжатия слишком длинных диалогов. По умолчанию используется модель диалога."
+      followMain: "Как модель диалога"
+  pageInteraction:
+    title: "Взаимодействие со страницей"
+    ball:
+      label: "Плавающая кнопка"
+      hint: "Показывать закреплённую кнопку на веб-страницах; нажмите её, чтобы открыть или закрыть боковую панель."
+    toolbar:
+      label: "Панель инструментов выбора"
+      hint: "При выделении текста на странице показывать компактную панель с действиями «Копировать», «Объяснить» и «Перевести»."
+    model:
+      label: "Модель панели инструментов"
+      hint: "Модель для действий «Объяснить» и «Перевести» на панели. Обычно достаточно небольшой недорогой модели. По умолчанию используется модель диалога."
+      followMain: "Как модель диалога"
+    translate:
+      label: "Целевой язык перевода"
+      hint: "Язык, на который переводится панель инструментов."
+      auto: "Как язык интерфейса"
+  instructions:
+    title: "Инструкции"
+    label: "Пользовательские инструкции"
+    hint: "Добавляются после правил по умолчанию. Используйте их, чтобы настроить язык, тон или роль. Они не могут отменить протоколы инструментов или правила безопасности."
+    placeholder: "например\n- Отвечай на английском\n- Пиши кратко\n- При обсуждении кода используй TypeScript по умолчанию"
+  prompts:
+    title: "Промпты"
+    newBody: "(Введите промпт здесь)"
+    # $1 = trigger character ("/")
+    hint: "Повторно используемые шаблоны промптов. Вызывайте их символом $1 в поле ввода чата."
+    placeholders:
+      selectedText: "Выделенный текст на странице"
+      pageUrl: "URL текущей страницы"
+      pageTitle: "Заголовок текущей страницы"
+      date: "Текущая дата"
+      clipboard: "Содержимое буфера обмена"
+  memory:
+    title: "Память"
+    enable: "Включить память"
+    hint: "Память между диалогами. По умолчанию выключена; при включении помощник сохраняет и использует устойчивые факты о вас в разных чатах."
+    newBody: "(Введите запись памяти здесь)"
+    organize:
+      title: "Организовать память"
+      hint: "Объединяйте дубликаты, удаляйте устаревшие заметки и приводите в порядок файлы памяти за один проход."
+      button: "Организовать"
+      running: "Организация…"
+      model: "Модель"
+      followActive: "Как модель диалога"
+      auto: "Автоматическая организация"
+      autoHint: "Периодическая очистка памяти в фоновом режиме, когда накапливается достаточно новых заметок."
+      intervalLabel: "Мин. интервал (дни)"
+      thresholdLabel: "Порог срабатывания (новые заметки с момента последней организации)"
+      # $1 = last run time
+      lastRun: "Последняя организация: $1"
+      toast:
+        ok: "Память организована"
+        empty: "Нечего упорядочивать"
+        conflict: "Память изменилась во время выполнения — пропущено, попробуйте ещё раз"
+        noModel: "Нет подходящей модели для организации памяти"
+        failed: "Организация памяти не удалась"
+  skills:
+    title: "Навыки"
+    newBody: "(Введите инструкции для навыка здесь)"
+    create: "Создать навык"
+    hint: "Многофайловые пакеты навыков, соответствующие спецификации agentskills.io; агент загружает их по требованию."
+    import: "Импортировать…"
+    exportCurrent: "Экспорт"
+    exportAll: "Экспортировать все"
+    exportEmpty: "Нет навыков, доступных для экспорта"
+    # $1 = skill name
+    exportSuccess: "Экспортировано \"$1\""
+    # $1 = number of skills exported
+    exportAllSuccess:
+      1: "Экспортирован 1 навык"
+      n: "Экспортировано навыков: $1"
+    # $1 = imported skill name
+    importSuccess: "Импортировано \"$1\""
+    # $1 = number of skills imported
+    importSuccessBackup:
+      1: "Импортирован 1 навык"
+      n: "Импортировано навыков: $1"
+    importDialog:
+      titleSingle: "Импорт навыка"
+      titleBackup: "Импортировать резервную копию навыков"
+      permissionsHeading: "Запрошенные разрешения"
+      permissionsNone: "Никаких специальных разрешений не требуется."
+      hasScriptsWarning: "Содержит исполняемые скрипты в scripts/."
+      # $1 = file count
+      fileCount:
+        1: "1 файл"
+        n: "Файлов: $1"
+      # $1 = skill count
+      skillCount:
+        1: "1 навык"
+        n: "Навыков: $1"
+      # $1 = source name (already exists in VFS), $2 = renamed target name
+      conflictNotice: "Навык с названием «$1» уже существует. Он будет импортирован как «$2», если вы не перезапишете его."
+      overwrite: "Перезаписать существующий"
+      keepBoth: "Импортировать как новый"
+      confirmOverwriteTitle: "Перезаписать существующий навык?"
+      # $1 = skill name(s), comma-separated
+      confirmOverwriteDescription: "«$1» будет заменено, а сохраненные разрешения будут удалены. Продолжать?"
+  mcp:
+    title: "Серверы MCP"
+    description: "Подключите серверы Model Context Protocol, чтобы предоставить агенту доступ к их инструментам."
+    empty:
+      title: "Серверы MCP не настроены"
+      hint: "Добавьте сервер, чтобы расширить возможности агента внешними инструментами."
+    actions:
+      add: "Добавить сервер MCP"
+      toggle: "Включить сервер"
+      edit: "Редактировать сервер"
+      delete: "Удалить сервер"
+      deleteConfirmTitle: "Удалить сервер MCP?"
+      # $1 = server name
+      deleteConfirmDescription: "«$1» будет удалено. Это невозможно отменить."
+    errors:
+      # $1 = server name
+      nameTaken: "Сервер MCP с именем «$1» уже существует."
+      nameRequired: "Требуется имя сервера."
+      urlRequired: "Требуется URL сервера."
+      # $1 = URL
+      urlInvalid: "Недопустимый URL сервера: $1"
+      # $1 = scheme (e.g. "ftp:")
+      urlScheme: "Неподдерживаемая схема URL: $1"
+      bearerTokenRequired: "Требуется токен Bearer."
+      authHeaderConflict: "Не устанавливайте заголовок Authorization вручную при использовании аутентификации на предъявителя — вместо этого установите токен в поле аутентификации."
+    status:
+      disabled: "Отключён"
+      idle: "Ожидание первого вызова"
+      connected: "Подключено"
+      disconnected: "Отключено"
+      probing: "Повторное подключение"
+      circuitOpen: "Недоступно"
+    form:
+      name: "Имя"
+      namePlaceholder: "например погода, github, мои инструменты"
+      transport: "Транспорт"
+      url: "URL"
+      urlPlaceholder: "https://example.com/mcp"
+      authType: "Аутентификация"
+      authNone: "Нет"
+      authBearer: "Токен Bearer"
+      bearerToken: "Токен"
+      bearerTokenPlaceholder: "Вставьте токен Bearer"
+      headers: "Пользовательские заголовки"
+  backup:
+    title: "Резервное копирование и восстановление"
+    local:
+      title: "Локальное резервное копирование"
+      description: "Экспортируйте все в файл .zip, который вы сохраните, и восстановите его на другом устройстве."
+      create: "Создать резервную копию"
+      restore: "Восстановить из файла…"
+    create:
+      title: "Создать резервную копию"
+      # $1 = formatted timestamp (e.g. "2026-06-09 14-30")
+      defaultName: "Резервная копия $1"
+      nameLabel: "Имя"
+      # $1 = max name length (characters)
+      nameInvalid: "Имя не может содержать / \\ : * ? \" < > | или превышает $1 символов"
+      descriptionLabel: "Описание"
+      descriptionPlaceholder: "Дополнительное описание…"
+      mode: "Режим резервного копирования"
+      modeFull: "Полное резервное копирование"
+      modeFullHint: "Сеансы, настройки, навыки и подсказки, память и учетные данные"
+      modePartial: "Частичное резервное копирование"
+      modePartialHint: "Выберите, что включить"
+      catSessions: "Чат-сессии"
+      catWorkspaces: "Включить файлы рабочей области"
+      catSettings: "Общие настройки"
+      catSkillsPrompts: "Навыки и промпты"
+      catMemories: "Память"
+      catCredentials: "Учётные данные"
+      catCredentialsHint: "Включает ключи API, токены OAuth и т. д."
+      encrypt: "Зашифровать резервную копию"
+      passwordPlaceholder: "Пароль"
+      passwordHint: "Забытый пароль невозможно восстановить"
+      bannerInfo: "Резервные копии не включают файлы cookie браузера или состояние входа в систему; некоторым провайдерам может потребоваться повторный вход после восстановления на новом устройстве"
+      bannerWarning: "Эта резервная копия содержит ключи API, токены OAuth и другие секреты. Не делитесь этим ни с кем; рекомендуется включить шифрование"
+      atLeastOne: "Выберите хотя бы одну категорию для резервного копирования"
+      success: "Резервная копия создана"
+      failed: "Резервное копирование не выполнено"
+    restore:
+      title: "Восстановить резервную копию"
+      # $1 = source app version (e.g. "1.3.2")
+      source: "Из Cebian v$1"
+      encrypted: "Зашифрована"
+      passwordLabel: "Пароль"
+      passwordPlaceholder: "Введите пароль резервной копии"
+      wrongPassword: "Неправильный пароль или поврежденная резервная копия"
+      include: "Восстановить содержимое"
+      strategy: "Как восстановить"
+      merge: "Объединить"
+      mergeHint: "Только добавлять и обновлять; никогда не удаляет локальные данные"
+      replace: "Заменить"
+      replaceHint: "Сначала удалить выбранные категории, затем восстановить их точно как в резервной копии"
+      catSessions: "Чат-сессии"
+      catSettings: "Общие настройки"
+      catSkillsPrompts: "Навыки и промпты"
+      catMemories: "Память"
+      catCredentials: "Учётные данные"
+      apply: "Восстановить"
+      confirmReplaceTitle: "Заменить локальные данные?"
+      confirmReplaceBody: "Режим замены удаляет выбранные категории перед восстановлением. Это невозможно отменить"
+      confirmReplaceCredentialsBody: "Режим замены стирает выбранные категории перед восстановлением и записывает ключи и токены API из резервной копии на это устройство. Это невозможно отменить"
+      confirmCredentialsTitle: "Восстановить учетные данные?"
+      confirmCredentialsBody: "Ключи API и токены из резервной копии будут записаны на это устройство"
+      invalidFile: "Этот файл не является допустимой резервной копией Cebian"
+      incompatible: "Эта резервная копия создана более новой версией Cebian и не может быть восстановлена"
+      corrupt: "Эта резервная копия повреждена или неполна и не может быть восстановлена"
+      passwordRequired: "Эта резервная копия зашифрована; введите её пароль"
+      success: "Восстановление завершено"
+      failed: "Восстановление не удалось"
+      nothingSelected: "Выберите хотя бы одну категорию для восстановления"
+      # $1 = skipped summary, e.g. "Sessions 3 · Files 5"
+      partialSuccess: "Частичное восстановление завершено (пропущено $1)"
+      # $1 = skipped count
+      skippedSessions: "Сессии $1"
+      # $1 = skipped count
+      skippedFiles: "Файлы $1"
+    webdav:
+      urlLabel: "URL сервера"
+      urlPlaceholder: "https://dav.example.com/remote.php/dav"
+      usernameLabel: "Имя пользователя"
+      usernamePlaceholder: "Имя пользователя"
+      passwordLabel: "Пароль"
+      passwordPlaceholder: "Пароль или пароль приложения"
+      directoryLabel: "Удаленная папка"
+      directoryPlaceholder: "/cebian"
+      test: "Проверить подключение"
+      testSuccess: "Подключение работает"
+      save: "Сохранить и подключить"
+      title: "Резервное копирование WebDAV"
+      description: "Выполните резервное копирование на сервер WebDAV и храните там несколько снимков с возможностью восстановления на любом устройстве."
+      notConfigured: "Сначала настройте соединение WebDAV"
+      changeConnection: "Изменить соединение"
+      removeConnection: "Отключить"
+      removeConfirmTitle: "Отключить WebDAV?"
+      removeConfirmBody: "Сохраненное соединение (включая пароль) будет удалено с этого устройства. Снимки, уже загруженные на сервер WebDAV, сохраняются и остаются доступными после повторного подключения."
+      removeSuccess: "Подключение WebDAV удалено"
+      backupNow: "Создать копию в WebDAV"
+      refresh: "Обновить"
+      loading: "Загрузка…"
+      noSnapshots: "Снимков пока нет"
+      restoreAction: "Восстановить"
+      deleteAction: "Удалить"
+      savedConnection: "Соединение сохранено"
+      uploadSuccess: "Загружено в WebDAV"
+      deleteConfirmTitle: "Удалить этот снимок?"
+      # $1 = snapshot file name
+      deleteConfirmBody: "$1 будет навсегда удален с сервера WebDAV. Это невозможно отменить"
+      deleteSuccess: "Снимок удалён"
+      deleteFailed: "Удаление не удалось"
+      error:
+        network: "Не удаётся подключиться к серверу WebDAV — проверьте URL и сеть"
+        timeout: "Сервер WebDAV слишком долго отвечает — проверьте URL и сеть"
+        unauthorized: "Ошибка аутентификации — проверьте имя пользователя и пароль"
+        notFound: "Удаленный путь не найден"
+        conflict: "Родительская папка не существует на сервере"
+        invalid: "Недопустимый путь — URL сервера, папка или имя файла небезопасны"
+        unexpected: "Сервер WebDAV вернул неожиданный ответ"
+  editor:
+    selectFile: "Выберите файл, чтобы начать редактирование"
+    saving: "Сохранение…"
+    saveFailed: "Сохранить не удалось"
+    unsaved: "Не сохранено"
+    saved: "Сохранено"
+  files:
+    backToList: "Вернуться к списку файлов"
+    selectOrCreate: "Выберите или создайте файл слева"
+
+# ─── Chat surface ───
+chat:
+  composer:
+    placeholder: "Введите '/' для команд…"
+    pickElement: "Выберите элемент"
+    cancelPick: "Отменить выбор"
+    screenshot: "Скриншот"
+    uploadFile: "Загрузить файл"
+    mobileMode: "Мобильный режим"
+    needModel: "Сначала выберите модель ИИ"
+    goToSettings: "Перейти в настройки"
+    readPromptFailed: "Не удалось прочитать промпт"
+    elementAdded: "Элемент уже добавлен"
+    elementPickFailed: "Не удалось выбрать элемент"
+    elementPickUnsupported: "Выбор элементов не поддерживается на этой странице"
+    elementPickNavigated: "Выбор элемента отменён — страница перешла по ссылке"
+    imageAlreadyAdded: "Изображение уже добавлено"
+    screenshotFailed: "Не удалось сделать снимок экрана"
+    # $1 = max attachment count
+    maxAttachments: "До $1 вложений"
+    # $1 = number of files actually added
+    truncatedFiles: "Добавлены только первые $1 файлов: достигнут лимит"
+    # $1 = file name, $2 = size limit (formatted, e.g. "5 MB")
+    fileTooLarge: "$1 превышает $2"
+    # $1 = file name
+    readFileFailed: "Не удалось прочитать: $1"
+    # $1 = file name
+    unsupportedFileType: "Неподдерживаемый тип файла: $1"
+    modelNoImage: "Текущая модель не поддерживает мультимодальный ввод"
+    imageStripped: "Вложения с изображениями удалены — текущая модель не поддерживает мультимодальный ввод"
+    noPrompts: "Промптов пока нет — создайте их в настройках ИИ"
+    noMatch: "Нет совпадений"
+    iframeEnterHint: "⏎ ввод"
+    # Voice input (local-first speech recognition with cloud fallback)
+    voiceStart: "Голосовой ввод"
+    voiceStop: "Остановить голосовой ввод"
+    voicePreparing: "Подготовка речевой модели…"
+    voiceNeedPermission: "Нужен доступ к микрофону — разрешите его на только что открытой вкладке, затем снова нажмите микрофон"
+    voiceDenied: "Доступ к микрофону заблокирован. Разрешите его для Cebian в настройках Chrome и повторите попытку"
+    voiceLanguageUnavailable: "Распознавание речи недоступно для текущего языка"
+    voiceNoSpeech: "Речь не распознана. Попробуйте ещё раз"
+    voiceAudioCapture: "Микрофон не найден или недоступен"
+    voiceNetworkFailed: "Не удалось подключиться к службе распознавания речи. Проверьте сеть и повторите попытку"
+    voiceFailed: "Ошибка голосового ввода. Попробуйте ещё раз"
+  attachments:
+    image: "Изображение"
+    screenshot: "Скриншот"
+    imageAlt: "Прикрепленное изображение"
+    # $1 = event count, $2 = formatted duration (M:SS)
+    recordingMeta: "$1 события · $2"
+    recordingTruncated: "обрезано"
+    recordingDownload: "Скачать запись в JSON"
+    # $1 = event count, $2 = compact char count (e.g. 1.2K, 3M)
+    recordingHover: "$1 событий · ~$2 символов"
+  recorder:
+    start: "Начать запись действий пользователя"
+    stop: "Остановить запись (прикрепится к следующему сообщению)"
+    startRejectedBusy: "Другая боковая панель уже ведёт запись. Сначала остановите её, чтобы начать новую"
+    autoStoppedEvents: "Запись автоматически остановлена: достигнут лимит событий"
+    autoStoppedTime: "Запись автоматически остановлена: достигнут лимит времени"
+  askUser:
+    placeholder: "Введите ответ…"
+    # Multi-question form (paged): navigation + per-question affordances
+    previous: "Предыдущий"
+    next: "Следующий"
+    submit: "Отправить"
+    skipped: "Пропущено"
+    multiHint: "Выберите все, что подходит"
+  permission:
+    # Permission prompt shown before a skill script runs. $1 = skill name, $2 = script path
+    title: "Навык $1 хочет запустить $2"
+    requests: "Он запрашивает следующие разрешения:"
+    deny: "Запретить"
+    allowOnce: "Разрешить один раз"
+    allowAlways: "Всегда разрешать этому навыку"
+    # Shown when the request can no longer be answered (e.g. the background
+    # was restarted while it was pending).
+    expired: "Срок действия этого запроса на разрешение истек"
+    perm:
+      pageExecuteJs: "Запускать скрипты на веб-страницах: читать и изменять содержимое, а также действовать через ваши авторизованные сеансы"
+      vfsRead: "Читать файлы в собственной папке рабочего пространства навыка"
+      vfsWrite: "Читать и записывать файлы в собственной папке рабочего пространства навыка"
+      bgFetchAny: "Отправлять фоновые сетевые запросы на любые сайты в обход ограничений другого источника"
+      # $1 = match pattern (host scope)
+      bgFetchPattern: "Отправлять фоновые сетевые запросы на $1 в обход ограничений другого источника"
+      chromeTabs: "Просматривать вкладки браузера и управлять ими (открывать, закрывать, перемещать, перезагружать), а также захватывать содержимое видимой вкладки"
+      chromeWindows: "Просматривать окна браузера и управлять ими"
+      chromeAlarms: "Планировать фоновые таймеры и управлять ими"
+      chromeWebNavigation: "Читать сведения о навигации открытых страниц и их фреймов"
+      chromeBookmarks: "Читать и изменять закладки"
+      chromeHistory: "Читать и изменять историю браузера"
+      chromeCookies: "Читать, изменять и удалять cookie посещаемых сайтов, включая cookie сеансов, обычно скрытые от веб-страниц"
+      chromeTopSites: "Читать список наиболее посещаемых сайтов"
+      chromeSessions: "Просматривать и восстанавливать недавно закрытые вкладки и окна, включая сеансы с других устройств"
+      chromeDownloads: "Просматривать загрузки и управлять ими, а также запускать новые"
+      chromeNotifications: "Создавать системные уведомления и управлять ими"
+      # $1 = chrome namespace
+      chromeFallback: "Вызывать API браузера chrome.$1"
+  model:
+    select: "Выберите модель"
+    searchPlaceholder: "Поиск моделей…"
+    notFound: "Модели не найдены"
+    addMore: "Откройте настройки, чтобы добавить других провайдеров"
+  thinking:
+    # $1 = current level label
+    label: "Думаю: $1"
+    levels:
+      "off": "Выкл."
+      minimal: "Минимальный"
+      low: "Низкий"
+      medium: "Средний"
+      high: "Высокий"
+      xhigh: "Очень высокий"
+      max: "Макс"
+  tool:
+    args: "Аргументы"
+    result: "Результат"
+  mcpApp:
+    # Shown while the MCP App's HTML is being fetched from the server.
+    loading: "Загрузка интерактивного представления…"
+    # Tooltip / label for the retry button when the fetch fails.
+    retry: "Повторить попытку"
+    # Fallback error message when the BG didn't supply one. Should rarely
+    # surface in practice — the BG always classifies into a `code` +
+    # `message` pair.
+    errorGeneric: "Не удалось загрузить интерактивный вид"
+    # Code-specific error copy. The BG's raw `message` (e.g. a transport
+    # error string) is appended as a secondary detail line where useful.
+    errorServerUnavailable: "Этот сервер MCP больше недоступен. Включите его снова в настройках, чтобы просмотреть диаграмму"
+    # $1 = raw failure detail from the BG (e.g. "connect ECONNREFUSED ...")
+    errorFetchFailed: "Не удалось загрузить интерактивное представление: $1"
+  message:
+    # $1 = input tokens (formatted, e.g. "1.2k"), $2 = output tokens (formatted)
+    tokensInOut: "↑$1 ↓$2"
+    # Cache breakdown without write. $1 = uncached, $2 = cache hit (both formatted)
+    tokensInBreakdownHit: "некэшированный $1 · кешированный $2"
+    # Cache breakdown with write. $1 = uncached, $2 = cache hit, $3 = cache write (all formatted)
+    tokensInBreakdownHitWrite: "некэшированный $1 · кешированный $2 · запись $3"
+    # Tooltip/aria-label for the retry button on the latest assistant turn.
+    retry: "Повторить попытку"
+  compaction:
+    # Label on the divider marking where earlier context was folded into a summary.
+    divider: "Предыдущий контекст сжат"
+    # Bottom status bar shown while the compaction LLM call is in flight.
+    status: "Сжатие контекста…"
+  session:
+    loading: "Загрузка сеанса…"
+    modelError: "Модель вернула ошибку"
+    # Shown inside an assistant bubble when the user cancelled the run
+    # (either mid-stream or while a retry was rebuilding). Stays neutral
+    # — cancelling isn't an error, just a stopped attempt.
+    cancelled: "Отменено"
+    # `lastError` toast shown by the chat composer when send/retry is
+    # attempted before the chrome.runtime port has connected (typically
+    # right after SW wakes up or after a disconnect-retry).
+    notConnected: "Нет подключения к фоновой службе — попробуйте ещё раз"
+    # Shown after the auto-reconnect has tried several times without
+    # success. Hints that recovery is in progress, doesn't promise a fix.
+    reconnecting: "Соединение потеряно, повторная попытка…"
+    welcomeReady: "Чем я могу вам помочь?"
+    # Example prompt cards shown in the new-chat empty state. The *Title is
+    # the short card label; the *Prompt is the full text dropped into the
+    # composer when the card is clicked (user can edit before sending).
+    exampleSummarizeTitle: "Кратко изложить страницу"
+    exampleSummarizePrompt: "Прочитай содержимое текущей страницы и кратко изложи основные положения."
+    exampleTranslateTitle: "Перевести эту страницу"
+    exampleTranslatePrompt: "Переведи основное содержимое текущей страницы на английский, сохранив исходную структуру."
+    exampleExtractTitle: "Выделить ключевые пункты"
+    exampleExtractPrompt: "Выдели ключевую информацию с текущей страницы (заголовок, основные пункты, важные ссылки) и оформи её списком."
+    exampleTabsTitle: "Упорядочить мои вкладки"
+    exampleTabsPrompt: "Посмотри открытые вкладки, сгруппируй их по темам и укажи дублирующиеся страницы, которые можно закрыть."
+    scrollToBottom: "Перейти к последнему сообщению"
+
+# ─── Provider sub-components (OAuth / API Key / custom) ───
+provider:
+  section:
+    viaApiKey: "Через API-ключ"
+    # $1 = number of hidden providers
+    showMore: "Показать больше ($1)"
+    showLess: "Показать меньше"
+  status:
+    connected: "Подключено"
+    notConfigured: "Не настроено"
+    configured: "Настроено"
+    unverified: "Не проверено"
+    verifying: "Проверка"
+    failed: "Ошибка"
+  oauth:
+    signIn: "Войти"
+    signOut: "Выйти"
+    loggedIn: "Выполнен вход"
+    notLoggedIn: "Не авторизован"
+    authorizing: "Авторизация"
+    authFailed: "Ошибка авторизации"
+    enterCode: "Введите код в браузере:"
+    completeInBrowser: "Завершите авторизацию во всплывающем окне браузера…"
+    descriptions:
+      githubCopilot: "Используйте подписку Copilot для доступа к GPT/Claude"
+      openaiCodex: "Используйте подписку ChatGPT Plus/Pro"
+  apiKey:
+    placeholder: "Введите API Key"
+    disconnect: "Отключить"
+    noModels: "Нет доступных моделей"
+    savedUnverified: "Сохранено, но проверка подключения не пройдена"
+  summary:
+    # $1 = auth label (OAuth / API Key), $2 = model count
+    modelsAvailable: "Доступны модели $1 · $2"
+  form:
+    name: "Имя"
+    namePlaceholder: "например Мой Ollama"
+    baseUrl: "Базовый URL"
+    baseUrlPlaceholder: "например http://localhost:11434/v1"
+    apiKeyOptional: "API Key (необязательно)"
+    apiKeyPlaceholder: "Оставьте пустым, чтобы пропустить аутентификацию"
+    models: "Модели"
+    autoFetch: "Автозагрузка"
+    reasoning: "Рассуждение"
+    image: "Мультимодальный"
+    # $1 = model id
+    modelSettingsFor: "Настройки модели для $1"
+    # $1 = model id
+    removeModel: "Удалить $1"
+    contextWindow: "Контекстное окно"
+    contextWindowPlaceholder: "128000 (по умолчанию)"
+    maxTokens: "Макс. вывод"
+    maxTokensPlaceholder: "0 (без ограничений)"
+    tokensHint: "Пустое поле использует значения по умолчанию · размер контекста определяет момент сжатия истории, а не жёсткий лимит"
+    manualModelPlaceholder: "Введите ID модели вручную"
+    addManual: "Добавить модель вручную"
+    advanced: "Дополнительно"
+    headers: "Пользовательские заголовки"
+    authOverrideHint: "Указаны и API-ключ, и заголовок Authorization; приоритет у API-ключа. Чтобы использовать заголовок, очистите API-ключ выше."
+    addCustom: "Добавить пользовательского провайдера"
+    fetchFailed: "Не удалось получить модели — добавьте их вручную"
+
+# ─── Tool runtime labels (shown in ToolCard) ───
+tools:
+  # $1 = mode (and optional selector suffix)
+  readPage: "Чтение содержимого страницы ($1)"
+  executeJs: "Запуск сценария"
+  screenshot: "Создание снимка экрана страницы"
+  askUser: "Ожидание ответа пользователя"
+  pdf:
+    info: "Чтение метаданных PDF"
+    # $1 = page range (e.g. "1-10") or the literal "all pages"
+    read: "Чтение текста PDF ($1)"
+    # $1 = search query (truncated)
+    search: "Поиск PDF по запросу «$1»"
+    # $1 = action name
+    unknown: "pdf: $1"
+  # $1 = skill name
+  runSkill: "Запуск скрипта навыка $1"
+  # $1 = MCP server slug (display form), $2 = remote tool name
+  mcpCall: "$1 · $2"
+  fs:
+    # $1 = file path
+    createFile: "Создание файла $1"
+    # $1 = file path
+    editFile: "Редактирование файла $1"
+    # $1 = directory path
+    mkdir: "Создание каталога $1"
+    # $1 = old path
+    rename: "Переименование $1"
+    # $1 = path
+    delete: "Удаление $1"
+    # $1 = file path
+    readFile: "Чтение файла $1"
+    # $1 = directory path
+    list: "Просмотр каталога $1"
+    # $1 = search pattern
+    searchFiles: "Поиск файлов \"$1\""
+    # $1 = search pattern
+    searchContent: "Поиск содержимого файла «$1»"
+    # $1 = destination path
+    saveUrl: "Сохранение URL в $1"
+  memory:
+    save: "Сохранение в памяти"
+    recall: "Извлечение из памяти"
+    forget: "Удаление памяти"
+  chromeApi:
+    help: "Поиск документов Chrome API"
+    # $1 = namespace, $2 = method
+    call: "Вызов chrome.$1.$2"
+  interact:
+    # $1 = target suffix (with leading space) or empty
+    click: "Нажатие$1"
+    dblclick: "Двойное нажатие$1"
+    rightclick: "Нажатие правой кнопкой$1"
+    hover: "Наведение$1"
+    focus: "Установка фокуса$1"
+    type: "Ввод текста$1"
+    clear: "Очистка поля$1"
+    select: "Выбор варианта$1"
+    scroll: "Прокрутка страницы"
+    # $1 = key name
+    keypress: "Нажатие клавиши $1"
+    # $1 = target suffix (with leading space) or empty
+    wait: "Ожидание появления элемента$1"
+    waitHidden: "Ожидание исчезновения элемента$1"
+    waitNavigation: "Ожидание загрузки страницы"
+    # $1 = step count
+    sequence: "Выполнение последовательности действий ($1 шагов)"
+    # $1 = action name
+    unknown: "interact: $1"
+  inspect:
+    # $1 = selector
+    selector: "Проверка $1"
+    # $1 = text query
+    text: "Проверка текста «$1»"
+    page: "Проверка страницы"
+  tab:
+    open: "Открытие новой вкладки"
+    # $1 = tab id
+    close: "Закрытие вкладки $1"
+    # $1 = tab id
+    switch: "Переключение на вкладку $1"
+    reload: "Перезагрузка страницы"
+    listFrames: "Просмотр фреймов страницы"
+    # $1 = action name
+    unknown: "tab: $1"
+
+# ─── Dialogs ───
+dialogs:
+  imagePreview:
+    title: "Предварительный просмотр изображения"
+    alt: "Предварительный просмотр"
+  updateNotice:
+    title: "Доступна новая версия"
+    # $1 = latest version, $2 = current version
+    description: "Доступна Cebian v$1. У вас v$2."
+    updateNow: "Обновить сейчас"
+    skipVersion: "Пропустить эту версию"
+
+# ─── VFS browser entrypoint ───
+vfs:
+  backToRoot: "Вернуться к корню"
+  zipping: "Создание ZIP-архива…"
+  # $1 = line count
+  lines: "$1 строк"
+  # $1 = formatted file size
+  binaryFile: "[Двоичный файл — $1]"
+  # $1 = formatted file size
+  tooLargeToPreview: "Файл слишком велик для предпросмотра — $1. Скачайте его вместо этого."
+  # $1 = path, $2 = formatted size, $3 = formatted limit
+  inlineTooLarge: "$1 ($2) — слишком велик для отображения в строке (максимум $3)"
+  # $1 = MIME type
+  inlineUnsupportedMime: "Неподдерживаемый тип файла для встроенного предварительного просмотра: $1"
+  # $1 = path, $2 = error message
+  inlineLoadFailed: "$1 — $2"
+  preview: "Предпросмотр"
+  viewSource: "Исходный код"
+  # $1 = path
+  pathNotFound: "Путь не найден: $1"
+  unknownError: "Неизвестная ошибка"
+  # Session whose workspace dir survives but the session itself was deleted. $1 = short id
+  unknownSession: "Неизвестный разговор · $1"
+  untitledSession: "Диалог без названия"
+  # $1 = formatted date
+  workspaceCreated: "Создано $1"
+
+# ─── Standalone user-permission page (entrypoints/user-permission) ───
+permission:
+  retry: "Запросить снова"
+  unknownType: "Неподдерживаемый запрос разрешения"
+  microphone:
+    title: "Запросить доступ к микрофону"
+    description: "Cebian нужен доступ к микрофону для голосового ввода. Нажмите кнопку ниже, затем выберите «Разрешить» в запросе браузера."
+    allow: "Разрешить микрофон"
+    requesting: "Ожидание вашего ответа…"
+    granted: "Доступ к микрофону предоставлен. Эта вкладка закроется автоматически."
+    dismissed: "Запрос отклонён. Вы можете попробовать снова."
+    denied: "Доступ к микрофону заблокирован."
+    deniedHint: "Чтобы использовать голосовой ввод, разрешите доступ к микрофону для Cebian в настройках Chrome — они только что открылись в новой вкладке."
+    deviceError: "Микрофон не найден или недоступен. Проверьте устройство и повторите попытку."
+
+# ─── Errors (toasts, thrown messages) ───
+errors:
+  oauth:
+    cancelled: "Отменено"
+    timeout: "Время авторизации истекло"
+    noCode: "Код авторизации не получен"
+    stateMismatch: "Несоответствие состояний"
+    # $1 = HTTP status
+    tokenExchangeFailed: "Не удалось обменять токен: $1"
+    missingTokenFields: "В ответе токена отсутствуют обязательные поля"
+    missingRefreshToken: "Токен обновления не получен"
+    missingRefreshTokenLocal: "Отсутствует токен обновления"
+    # $1 = provider id
+    unknownProvider: "Неизвестный OAuth-провайдер: $1"
+  network:
+    invalidUrl: "Неверный формат URL"
+    unsupportedScheme: "Поддерживаются только схемы http/https"
+    # $1 = HTTP status
+    requestFailed: "Запрос не выполнен: $1"
+  mobile:
+    toggleFailed: "Не удалось переключить мобильный режим"
+  skillPackage:
+    invalid: "Недопустимый пакет навыков"
+    tooLarge: "Пакет навыков слишком велик"
+    tooManyFiles: "Пакет навыков содержит слишком много файлов"
+    missingEntry: "В пакете навыков отсутствует SKILL.md"
+    # $1 = path
+    unsafePath: "Небезопасный путь в пакете навыков: $1"
+    # $1 = permission name
+    unsupportedPermission: "Запрошено неподдерживаемое разрешение: $1"
+    # $1 = skill name
+    invalidName: "Недопустимое имя навыка: $1"
+    # $1 = skill name
+    reservedName: "Имя навыка зарезервировано: $1"
+    parseFrontmatter: "Не удалось разобрать frontmatter в SKILL.md"

@@ -13,6 +13,7 @@ import { resolveModel } from '@/lib/providers/resolve-model';
 import {
   providerCredentials,
   customProviders,
+  languagePreference,
   lastSelectedModel,
   pageInteractionSettings,
   pendingSidePanelHandoff,
@@ -21,27 +22,23 @@ import {
 } from '@/lib/persistence/storage';
 import type { SessionRecord } from '@/lib/persistence/db';
 import { getPageAction, type PageActionParams } from '@/lib/page-actions/actions';
+import { resolvePageActionParams } from '@/lib/page-actions/params';
 import type { PageActionId, PageActionRequest } from '@/lib/page-actions/types';
+import {
+  getBrowserLanguage,
+  resolveAppLocale,
+  type AppLocale,
+} from '@/lib/i18n-runtime';
 import { resolveProviderApiKey } from './agent';
 import { sessionStore } from './session-store';
 
-/** 语言代码 → 英文语言名（供提示词用，稳健且模型易懂）；失败回退代码本身。 */
-function languageName(code: string): string {
-  try {
-    return new Intl.DisplayNames(['en'], { type: 'language' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
-
-/** 按动作解析渲染参数：翻译目标语言（空 = 跟随界面语言）、解释回复语言（界面语言）。
- *  内置动作的参数来自设置，故在此解析（content 只传原始 request）。 */
-function resolveParams(actionId: PageActionId, settings: PageInteractionSettings): PageActionParams {
-  const uiLang = chrome.i18n.getUILanguage();
-  if (actionId === 'translate') {
-    return { target: languageName(settings.translateTarget || uiLang) };
-  }
-  return { lang: languageName(uiLang) };
+function resolvePreferredLocale(
+  preference: Awaited<ReturnType<typeof languagePreference.getValue>>,
+): AppLocale {
+  return resolveAppLocale(
+    preference,
+    getBrowserLanguage(() => browser.i18n.getUILanguage()),
+  );
 }
 
 /** 解析工具条动作要用的模型 + 凭证：toolbarModel 优先，未配置 / 解析不出回退主模型；
@@ -72,11 +69,19 @@ export async function runPageActionStream(
   const def = getPageAction(request.actionId);
   if (!def) throw new Error(`Unknown page action: ${request.actionId}`);
 
-  const settings = resolvePageInteractionSettings(await pageInteractionSettings.getValue());
+  const [rawSettings, preference] = await Promise.all([
+    pageInteractionSettings.getValue(),
+    languagePreference.getValue(),
+  ]);
+  const settings = resolvePageInteractionSettings(rawSettings);
   // 渲染参数 = 设置解析出的（翻译目标 / 回复语言）+ 内容脚本随请求带来的有界上下文。
   const contextParam = typeof request.params.context === 'string' ? request.params.context : '';
   const params: PageActionParams = {
-    ...resolveParams(request.actionId, settings),
+    ...resolvePageActionParams(
+      request.actionId,
+      settings,
+      resolvePreferredLocale(preference),
+    ),
     ...(contextParam ? { context: contextParam } : {}),
   };
   const { model, apiKey } = await resolveActionModel(settings);
@@ -135,8 +140,16 @@ export async function materializeHandoff(
 ): Promise<void> {
   const def = getPageAction(req.actionId);
   if (!def) throw new Error(`Unknown page action: ${req.actionId}`);
-  const settings = resolvePageInteractionSettings(await pageInteractionSettings.getValue());
-  const params = resolveParams(req.actionId, settings);
+  const [rawSettings, preference] = await Promise.all([
+    pageInteractionSettings.getValue(),
+    languagePreference.getValue(),
+  ]);
+  const settings = resolvePageInteractionSettings(rawSettings);
+  const params = resolvePageActionParams(
+    req.actionId,
+    settings,
+    resolvePreferredLocale(preference),
+  );
 
   const [creds, customProvs, globalModel] = await Promise.all([
     providerCredentials.getValue(),

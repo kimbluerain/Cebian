@@ -3,6 +3,7 @@ import { AlertTriangle } from 'lucide-react';
 import { useStorageItem } from '@/hooks/useStorageItem';
 import { themePreference } from '@/lib/persistence/storage';
 import { t } from '@/lib/i18n';
+import { useAppLocale } from '@/hooks/useAppLocale';
 import { getRequester } from './requesters';
 import { Panel } from './panels/Panel';
 import { MicrophonePanel, type PanelState } from './panels/MicrophonePanel';
@@ -50,6 +51,7 @@ async function closeSelfTab(): Promise<void> {
 }
 
 export default function App() {
+  useAppLocale();
   const [theme] = useStorageItem(themePreference, 'system');
   useEffect(() => applyTheme(theme), [theme]);
 

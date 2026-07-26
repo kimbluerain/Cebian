@@ -1,0 +1,830 @@
+# Extension Cebian i18n — français.
+# Modifier ce fichier en même temps que locales/en.yml, locales/zh_CN.yml et locales/zh_TW.yml.
+# See .agents/skills/i18n-naming/SKILL.md.
+
+# ─── Manifest (flat top-level keys, see skill "Manifest localization") ───
+extName: "Cebian · Agent IA open source en panneau latéral"
+extDescription: "Agent IA en panneau latéral. Utilisez votre propre clé (OpenAI/Anthropic/Google), sans compte. Sélecteur d'éléments, outils MCP et compétences. AGPL-3.0, priorité au local."
+actionTitle: "Ouvrir la barre latérale Cebian"
+
+# ─── Common (reused across the UI) ───
+common:
+  newChat: "Nouvelle discussion"
+  send: "Envoyer"
+  history: "Historique"
+  # History list date groupings (by last-activity time)
+  historyGroup:
+    today: "Aujourd'hui"
+    week: "7 derniers jours"
+    month: "30 derniers jours"
+    older: "Plus ancien"
+  toggleTheme: "Changer de thème"
+  settings: "Paramètres"
+  back: "Retour"
+  openInNewTab: "Ouvrir dans un nouvel onglet"
+  loading: "Chargement…"
+  cancel: "Annuler"
+  confirm: "Confirmer"
+  save: "Sauvegarder"
+  delete: "Supprimer"
+  rename: "Renommer"
+  edit: "Modifier"
+  add: "Ajouter"
+  headers:
+    keyPlaceholder: "Nom de l'en-tête"
+    valuePlaceholder: "Valeur d'en-tête"
+    add: "Ajouter un en-tête"
+    remove: "Supprimer l'en-tête"
+  code: "Code"
+  copy: "Copier"
+  copied: "Copié"
+  copyFailed: "Échec de la copie"
+  speak: "Lire à haute voix"
+  stopSpeaking: "Arrêter la lecture à voix haute"
+  # $1 = code language label (e.g. "Ts", "Python")
+  speakCodeSkipped: "Bloc de code $1 ignoré"
+  speakCodeSkippedPlain: "Bloc de code ignoré"
+  download: "Télécharger"
+  downloadFailed: "Le téléchargement a échoué"
+  newFile: "Nouveau fichier"
+  newFolder: "Nouveau dossier"
+  search: "Rechercher"
+  searchPlaceholder: "Rechercher…"
+  moreActions: "Plus d'actions"
+  empty:
+    history: "Pas encore d'historique"
+    folder: "Dossier vide"
+  time:
+    justNow: "À l'instant"
+    # Time labels intentionally use abbreviations (min/h/d/mo/y) to avoid
+    # English plural-vs-singular branching at the call site ("1 min ago"
+    # reads naturally without a separate 0/1/n map).
+    # $1 = number of minutes
+    minutesAgo: "Il y a $1 min"
+    # $1 = number of hours
+    hoursAgo: "Il y a $1 h"
+    # $1 = number of days
+    daysAgo: "Il y a $1 j"
+    # $1 = number of months
+    monthsAgo: "Il y a $1 mois"
+    # $1 = number of years
+    yearsAgo: "Il y a $1 an"
+  session:
+    deleteConfirmTitle: "Supprimer le chat ?"
+    # $1 = session title
+    deleteConfirmDescription: "\"$1\" et ses fichiers d'espace de travail seront définitivement supprimés. Cela ne peut pas être annulé."
+    running: "L'agent est en cours d'exécution"
+    # $1 = message count
+    messageCount:
+      0: "Aucun message"
+      1: "1 message"
+      n: "$1 messages"
+
+# ─── In-page injected UI (floating ball, selection toolbar) ───
+pageActions:
+  ball:
+    tooltip: "Ouvrir ou fermer la barre latérale Cebian"
+  toolbar:
+    explain: "Expliquer"
+    translate: "Traduire"
+    summarize: "Résumer"
+  result:
+    loading: "Réflexion…"
+    error: "Quelque chose s'est mal passé. Veuillez réessayer."
+    close: "Fermer"
+    continue: "Continuer dans la barre latérale"
+
+# ─── Settings hub ───
+settings:
+  nav:
+    aria: "Navigation dans les paramètres"
+    general: "Général"
+    providers: "Fournisseurs d'IA"
+    instructions: "Instructions"
+    prompts: "Invites"
+    skills: "Compétences"
+    memory: "Mémoire"
+    mcp: "Serveurs MCP"
+    pageInteraction: "Interactions avec les pages"
+    backup: "Sauvegarde et restauration"
+    storage: "Système de fichiers"
+    advanced: "Avancé"
+    about: "À propos"
+  general:
+    title: "Général"
+    description: "Choisissez la langue utilisée dans Cebian et pour les réponses de l’IA."
+    language:
+      title: "Langue"
+      system: "Suivre le navigateur"
+  providers:
+    title: "Fournisseurs d'IA"
+  storage:
+    title: "Système de fichiers"
+    used: "Espace utilisé"
+    usedError: "Impossible de calculer"
+    openBrowser: "Ouvrir le navigateur de fichiers"
+    description: "Parcourez les fichiers créés par l'IA, organisés par conversation. Le navigateur est en lecture seule – utilisez le bouton de téléchargement pour exporter."
+  about:
+    title: "À propos"
+    tagline: "Assistant IA dans la barre latérale du navigateur"
+    feedback: "Retour"
+    checkUpdate: "Vérifier les mises à jour"
+    checking: "Vérification…"
+    upToDate: "Vous êtes sur la dernière version"
+    # $1 = new version string (e.g. "1.2.3")
+    updateAvailable: "Nouvelle version v$1 disponible"
+    viewInstallGuide: "Voir le guide d'installation"
+    checkFailed: "La vérification de la mise à jour a échoué"
+    followAuthor: "Suivez l'auteur"
+    socials:
+      wechat: "Compte officiel WeChat"
+      wechatHandle: "一只猫头猫"
+      bilibili: "Bilibili"
+      bilibiliHandle: "不想睡觉猫头猫"
+      xiaohongshu: "Xiaohongshu"
+      xiaohongshuHandle: "一只猫头猫"
+      x: "X"
+      xHandle: "@maotoumao0_0"
+  advanced:
+    title: "Avancé"
+    compaction:
+      label: "Modèle de compactage du contexte"
+      hint: "Le modèle utilisé pour compacter automatiquement les conversations trop longues. La valeur par défaut est le modèle de conversation."
+      followMain: "Identique au modèle de conversation"
+  pageInteraction:
+    title: "Interactions avec les pages"
+    ball:
+      label: "Bouton flottant"
+      hint: "Afficher un bouton épinglé sur les pages Web ; cliquez dessus pour ouvrir ou fermer la barre latérale."
+    toolbar:
+      label: "Barre d'outils de sélection"
+      hint: "Lorsque vous sélectionnez du texte sur une page, affichez une petite barre d'outils avec Copier, Expliquer et Traduire."
+    model:
+      label: "Modèle de barre d'outils"
+      hint: "Le modèle utilisé par les fonctions Expliquer et Traduire de la barre d'outils. Un petit modèle bon marché suffit généralement. La valeur par défaut est le modèle de conversation."
+      followMain: "Identique au modèle de conversation"
+    translate:
+      label: "Langue cible de la traduction"
+      hint: "Langue vers laquelle la barre d'outils traduit le texte."
+      auto: "Suivre la langue de l'interface"
+  instructions:
+    title: "Instructions"
+    label: "Instructions personnalisées"
+    hint: "Ajoutées après les règles par défaut. Utilisez-les pour ajuster la langue, le ton ou la personnalité. Elles ne peuvent pas remplacer les protocoles des outils ni les règles de sécurité."
+    placeholder: "par ex.\n- Répondre en anglais\n- Rester concis\n- Utiliser TypeScript par défaut pour parler de code"
+  prompts:
+    title: "Invites"
+    newBody: "(Écrivez votre invite ici)"
+    # $1 = trigger character ("/")
+    hint: "Modèles d'invite réutilisables. Déclenchez-les avec $1 dans la saisie du chat."
+    placeholders:
+      selectedText: "Texte sélectionné sur la page"
+      pageUrl: "URL de la page actuelle"
+      pageTitle: "Titre de la page actuelle"
+      date: "Date actuelle"
+      clipboard: "Contenu du presse-papiers"
+  memory:
+    title: "Mémoire"
+    enable: "Activer la mémoire"
+    hint: "Mémoire partagée entre les conversations. Désactivée par défaut ; lorsqu'elle est activée, l'assistant enregistre et retrouve des informations durables à votre sujet dans les différentes discussions."
+    newBody: "(Écrivez votre note de mémoire ici)"
+    organize:
+      title: "Organiser la mémoire"
+      hint: "Fusionnez les doublons, supprimez les notes obsolètes et rangez vos fichiers de mémoire en un seul passage."
+      button: "Organiser"
+      running: "Organisation…"
+      model: "Modèle"
+      followActive: "Identique au modèle de conversation"
+      auto: "Organisation automatique"
+      autoHint: "Rangez périodiquement la mémoire en arrière-plan une fois que suffisamment de nouvelles notes s'accumulent."
+      intervalLabel: "Intervalle minimum (jours)"
+      thresholdLabel: "Seuil de déclenchement (nouvelles notes depuis la dernière organisation)"
+      # $1 = last run time
+      lastRun: "Dernière organisation $1"
+      toast:
+        ok: "Mémoire organisée"
+        empty: "Rien à organiser"
+        conflict: "Mémoire modifiée pendant l'exécution - ignorée, réessayez"
+        noModel: "Aucun modèle utilisable pour organiser la mémoire"
+        failed: "L'organisation de la mémoire a échoué"
+  skills:
+    title: "Compétences"
+    newBody: "(Écrivez vos instructions de compétences ici)"
+    create: "Créer une compétence"
+    hint: "Packs de compétences multi-fichiers qui suivent la spécification agentskills.io ; l'agent les charge à la demande."
+    import: "Importer…"
+    exportCurrent: "Exporter"
+    exportAll: "Exporter tout"
+    exportEmpty: "Aucune compétence disponible pour exporter"
+    # $1 = skill name
+    exportSuccess: "\"$1\" exporté"
+    # $1 = number of skills exported
+    exportAllSuccess:
+      1: "Exporté 1 compétence"
+      n: "$1 compétences exportées"
+    # $1 = imported skill name
+    importSuccess: "\"$1\" importé"
+    # $1 = number of skills imported
+    importSuccessBackup:
+      1: "Importé 1 compétence"
+      n: "$1 compétences importées"
+    importDialog:
+      titleSingle: "Importer une compétence"
+      titleBackup: "Importer une sauvegarde de compétences"
+      permissionsHeading: "Autorisations demandées"
+      permissionsNone: "Aucune autorisation spéciale demandée."
+      hasScriptsWarning: "Contient des scripts exécutables sous scripts/."
+      # $1 = file count
+      fileCount:
+        1: "1 fichier"
+        n: "$1 fichiers"
+      # $1 = skill count
+      skillCount:
+        1: "1 compétence"
+        n: "$1 compétences"
+      # $1 = source name (already exists in VFS), $2 = renamed target name
+      conflictNotice: "Une compétence nommée \"$1\" existe déjà. Elle sera importée sous le nom \"$2\", sauf si vous la remplacez."
+      overwrite: "Remplacer l'existant"
+      keepBoth: "Importer comme nouvelle compétence"
+      confirmOverwriteTitle: "Remplacer la compétence existante ?"
+      # $1 = skill name(s), comma-separated
+      confirmOverwriteDescription: "\"$1\" sera remplacé et ses autorisations enregistrées seront effacées. Continuer?"
+  mcp:
+    title: "Serveurs MCP"
+    description: "Connectez les serveurs Model Context Protocol pour exposer leurs outils à l'agent."
+    empty:
+      title: "Aucun serveur MCP configuré"
+      hint: "Ajoutez un serveur pour étendre l'agent avec des outils externes."
+    actions:
+      add: "Ajouter le serveur MCP"
+      toggle: "Activer le serveur"
+      edit: "Modifier le serveur"
+      delete: "Supprimer le serveur"
+      deleteConfirmTitle: "Supprimer le serveur MCP ?"
+      # $1 = server name
+      deleteConfirmDescription: "\"$1\" sera supprimé. Cela ne peut pas être annulé."
+    errors:
+      # $1 = server name
+      nameTaken: "Un serveur MCP nommé « $1 » existe déjà."
+      nameRequired: "Le nom du serveur est requis."
+      urlRequired: "L'URL du serveur est requise."
+      # $1 = URL
+      urlInvalid: "URL de serveur non valide : $1"
+      # $1 = scheme (e.g. "ftp:")
+      urlScheme: "Schéma URL non pris en charge : $1"
+      bearerTokenRequired: "Le jeton Bearer est requis."
+      authHeaderConflict: "Ne définissez pas manuellement l'en-tête Authorization avec l'authentification Bearer : saisissez plutôt le jeton dans le champ d'authentification."
+    status:
+      disabled: "Désactivé"
+      idle: "En attente du premier appel"
+      connected: "Connecté"
+      disconnected: "Déconnecté"
+      probing: "Reconnexion"
+      circuitOpen: "Indisponible"
+    form:
+      name: "Nom"
+      namePlaceholder: "par ex. météo, github, mes-outils"
+      transport: "Transport"
+      url: "URL"
+      urlPlaceholder: "https://example.com/mcp"
+      authType: "Authentification"
+      authNone: "Aucun"
+      authBearer: "Jeton Bearer"
+      bearerToken: "Jeton"
+      bearerTokenPlaceholder: "Coller le jeton Bearer"
+      headers: "En-têtes personnalisés"
+  backup:
+    title: "Sauvegarde et restauration"
+    local:
+      title: "Sauvegarde locale"
+      description: "Exportez le tout vers un fichier .zip que vous conservez vous-même et restaurez-le sur un autre appareil."
+      create: "Créer une sauvegarde"
+      restore: "Restaurer à partir d'un fichier…"
+    create:
+      title: "Créer une sauvegarde"
+      # $1 = formatted timestamp (e.g. "2026-06-09 14-30")
+      defaultName: "Sauvegarde $1"
+      nameLabel: "Nom"
+      # $1 = max name length (characters)
+      nameInvalid: "Le nom ne peut pas contenir / \\ : * ? \" < > | ni dépasser $1 caractères"
+      descriptionLabel: "Description"
+      descriptionPlaceholder: "Description facultative…"
+      mode: "Mode de sauvegarde"
+      modeFull: "Sauvegarde complète"
+      modeFullHint: "Sessions, paramètres, compétences et invites, mémoire et informations d'identification"
+      modePartial: "Sauvegarde partielle"
+      modePartialHint: "Choisissez ce que vous souhaitez inclure"
+      catSessions: "Sessions de discussion"
+      catWorkspaces: "Inclure les fichiers de l'espace de travail"
+      catSettings: "Paramètres généraux"
+      catSkillsPrompts: "Compétences et invites"
+      catMemories: "Mémoire"
+      catCredentials: "Informations d'identification"
+      catCredentialsHint: "Comprend les clés API, les jetons OAuth, etc."
+      encrypt: "Chiffrer la sauvegarde"
+      passwordPlaceholder: "Mot de passe"
+      passwordHint: "Un mot de passe oublié ne peut pas être récupéré"
+      bannerInfo: "Les sauvegardes n'incluent pas les cookies du navigateur ni l'état de connexion ; certains fournisseurs peuvent avoir besoin de se reconnecter après la restauration sur un nouvel appareil"
+      bannerWarning: "Cette sauvegarde contient des clés API, des jetons OAuth et d'autres secrets. Ne la partagez avec personne ; il est recommandé d'activer le chiffrement"
+      atLeastOne: "Sélectionnez au moins une catégorie à sauvegarder"
+      success: "Sauvegarde créée"
+      failed: "La sauvegarde a échoué"
+    restore:
+      title: "Restaurer la sauvegarde"
+      # $1 = source app version (e.g. "1.3.2")
+      source: "Depuis Cebian v$1"
+      encrypted: "Chiffrée"
+      passwordLabel: "Mot de passe"
+      passwordPlaceholder: "Entrez le mot de passe de sauvegarde"
+      wrongPassword: "Mot de passe erroné ou sauvegarde corrompue"
+      include: "Restaurer le contenu"
+      strategy: "Comment restaurer"
+      merge: "Fusionner"
+      mergeHint: "Ajouter et mettre à jour uniquement ; ne supprime jamais les données locales"
+      replace: "Remplacer"
+      replaceHint: "Effacez d'abord les catégories sélectionnées, puis restaurez exactement comme dans la sauvegarde"
+      catSessions: "Sessions de discussion"
+      catSettings: "Paramètres généraux"
+      catSkillsPrompts: "Compétences et invites"
+      catMemories: "Mémoire"
+      catCredentials: "Informations d'identification"
+      apply: "Restaurer"
+      confirmReplaceTitle: "Remplacer les données locales ?"
+      confirmReplaceBody: "Le mode Remplacer efface les catégories sélectionnées avant la restauration. Cela ne peut pas être annulé"
+      confirmReplaceCredentialsBody: "Le mode Remplacer efface les catégories sélectionnées avant la restauration et écrit les clés API et les jetons de la sauvegarde sur cet appareil. Cela ne peut pas être annulé"
+      confirmCredentialsTitle: "Restaurer les identifiants ?"
+      confirmCredentialsBody: "Cela écrira les clés API et les jetons de la sauvegarde sur cet appareil"
+      invalidFile: "Ce fichier n'est pas une sauvegarde Cebian valide"
+      incompatible: "Cette sauvegarde a été créée par une version plus récente de Cebian et ne peut pas être restaurée"
+      corrupt: "Cette sauvegarde est endommagée ou incomplète et ne peut pas être restaurée"
+      passwordRequired: "Cette sauvegarde est chiffrée ; saisissez son mot de passe"
+      success: "Restauration terminée"
+      failed: "La restauration a échoué"
+      nothingSelected: "Sélectionnez au moins une catégorie à restaurer"
+      # $1 = skipped summary, e.g. "Sessions 3 · Files 5"
+      partialSuccess: "Restauration partielle terminée ($1 ignoré)"
+      # $1 = skipped count
+      skippedSessions: "Sessions $1"
+      # $1 = skipped count
+      skippedFiles: "Fichiers $1"
+    webdav:
+      urlLabel: "URL du serveur"
+      urlPlaceholder: "https://dav.example.com/remote.php/dav"
+      usernameLabel: "Nom d'utilisateur"
+      usernamePlaceholder: "Nom d'utilisateur"
+      passwordLabel: "Mot de passe"
+      passwordPlaceholder: "Mot de passe ou mot de passe de l'application"
+      directoryLabel: "Dossier distant"
+      directoryPlaceholder: "/cebian"
+      test: "Tester la connexion"
+      testSuccess: "La connexion semble bonne"
+      save: "Enregistrer et se connecter"
+      title: "Sauvegarde WebDAV"
+      description: "Sauvegardez sur un serveur WebDAV et conservez-y plusieurs instantanés, avec restauration sur n'importe quel appareil."
+      notConfigured: "Configurez d'abord une connexion WebDAV"
+      changeConnection: "Changer de connexion"
+      removeConnection: "Déconnecter"
+      removeConfirmTitle: "Déconnecter WebDAV ?"
+      removeConfirmBody: "La connexion enregistrée (y compris le mot de passe) sera supprimée de cet appareil. Les instantanés déjà téléversés sur le serveur WebDAV seront conservés et resteront accessibles après la reconnexion."
+      removeSuccess: "Connexion WebDAV supprimée"
+      backupNow: "Sauvegarder vers WebDAV"
+      refresh: "Rafraîchir"
+      loading: "Chargement…"
+      noSnapshots: "Pas encore d'instantanés"
+      restoreAction: "Restaurer"
+      deleteAction: "Supprimer"
+      savedConnection: "Connexion enregistrée"
+      uploadSuccess: "Téléversé sur WebDAV"
+      deleteConfirmTitle: "Supprimer cet instantané ?"
+      # $1 = snapshot file name
+      deleteConfirmBody: "$1 sera définitivement supprimé du serveur WebDAV. Cela ne peut pas être annulé"
+      deleteSuccess: "Instantané supprimé"
+      deleteFailed: "Échec de la suppression"
+      error:
+        network: "Impossible d'atteindre le serveur WebDAV — vérifiez l'URL et votre réseau"
+        timeout: "Le serveur WebDAV a mis trop de temps à répondre — vérifiez l'URL et votre réseau"
+        unauthorized: "Échec de l'authentification : vérifiez le nom d'utilisateur et le mot de passe"
+        notFound: "Chemin distant introuvable"
+        conflict: "Le dossier parent n'existe pas sur le serveur"
+        invalid: "Chemin d'accès non valide : l'URL du serveur, le dossier ou le nom de fichier n'est pas sûr"
+        unexpected: "Le serveur WebDAV a renvoyé une réponse inattendue"
+  editor:
+    selectFile: "Sélectionnez un fichier pour commencer l'édition"
+    saving: "Enregistrement…"
+    saveFailed: "Échec de l'enregistrement"
+    unsaved: "Non enregistré"
+    saved: "Enregistré"
+  files:
+    backToList: "Retour à la liste des fichiers"
+    selectOrCreate: "Sélectionnez ou créez un fichier à gauche"
+
+# ─── Chat surface ───
+chat:
+  composer:
+    placeholder: "Tapez '/' pour les commandes…"
+    pickElement: "Choisir un élément"
+    cancelPick: "Annuler la sélection"
+    screenshot: "Capture d'écran"
+    uploadFile: "Joindre un fichier"
+    mobileMode: "Mode mobile"
+    needModel: "Veuillez d'abord sélectionner un modèle d'IA"
+    goToSettings: "Allez dans les paramètres"
+    readPromptFailed: "Échec de la lecture de l'invite"
+    elementAdded: "Élément déjà ajouté"
+    elementPickFailed: "Échec de la sélection de l'élément"
+    elementPickUnsupported: "Le sélecteur d'éléments n'est pas pris en charge sur cette page"
+    elementPickNavigated: "Sélection de l'élément annulée — la page a changé"
+    imageAlreadyAdded: "Image déjà ajoutée"
+    screenshotFailed: "La capture d'écran a échoué"
+    # $1 = max attachment count
+    maxAttachments: "Jusqu'à $1 pièces jointes"
+    # $1 = number of files actually added
+    truncatedFiles: "Seuls les $1 premiers fichiers ont été ajoutés ; limite atteinte"
+    # $1 = file name, $2 = size limit (formatted, e.g. "5 MB")
+    fileTooLarge: "$1 dépasse $2"
+    # $1 = file name
+    readFileFailed: "Échec de lecture : $1"
+    # $1 = file name
+    unsupportedFileType: "Type de fichier non pris en charge : $1"
+    modelNoImage: "Le modèle actuel ne prend pas en charge l'entrée multimodale"
+    imageStripped: "Pièces jointes d'images supprimées : le modèle actuel ne prend pas en charge la saisie multimodale"
+    noPrompts: "Aucune invite pour l'instant : créez-en une à partir de la configuration de l'IA"
+    noMatch: "Aucune correspondance"
+    iframeEnterHint: "⏎ entrée"
+    # Voice input (local-first speech recognition with cloud fallback)
+    voiceStart: "Saisie vocale"
+    voiceStop: "Arrêter la saisie vocale"
+    voicePreparing: "Préparation du modèle de parole…"
+    voiceNeedPermission: "L’accès au microphone est nécessaire – accordez-le dans l’onglet qui vient de s’ouvrir, puis cliquez à nouveau sur le micro."
+    voiceDenied: "L'accès au microphone est bloqué. Autorisez-le pour Cebian dans les paramètres Chrome, puis réessayez."
+    voiceLanguageUnavailable: "La reconnaissance vocale n'est pas disponible pour la langue actuelle."
+    voiceNoSpeech: "Aucune parole détectée. Réessayez."
+    voiceAudioCapture: "Aucun microphone n'a été trouvé ou il n'est pas accessible."
+    voiceNetworkFailed: "Impossible de joindre le service de reconnaissance vocale. Vérifiez votre réseau et réessayez."
+    voiceFailed: "La saisie vocale a échoué. Veuillez réessayer."
+  attachments:
+    image: "Image"
+    screenshot: "Capture d'écran"
+    imageAlt: "Image en pièce jointe"
+    # $1 = event count, $2 = formatted duration (M:SS)
+    recordingMeta: "$1 événements · $2"
+    recordingTruncated: "tronqué"
+    recordingDownload: "Télécharger l'enregistrement JSON"
+    # $1 = event count, $2 = compact char count (e.g. 1.2K, 3M)
+    recordingHover: "$1 événements · ~$2 caractères"
+  recorder:
+    start: "Commencer à enregistrer les actions des utilisateurs"
+    stop: "Arrêter l'enregistrement (sera joint au prochain message)"
+    startRejectedBusy: "Un autre panneau latéral est déjà en train d'enregistrer. Arrêtez-le d'abord pour démarrer un nouvel enregistrement."
+    autoStoppedEvents: "Enregistrement arrêté automatiquement : limite d'événements atteinte"
+    autoStoppedTime: "Enregistrement arrêté automatiquement : limite de temps atteinte"
+  askUser:
+    placeholder: "Tapez une réponse…"
+    # Multi-question form (paged): navigation + per-question affordances
+    previous: "Précédent"
+    next: "Suivant"
+    submit: "Soumettre"
+    skipped: "Ignoré"
+    multiHint: "Sélectionnez tout ce qui s'applique"
+  permission:
+    # Permission prompt shown before a skill script runs. $1 = skill name, $2 = script path
+    title: "La compétence $1 veut exécuter $2"
+    requests: "Il demande ces autorisations :"
+    deny: "Refuser"
+    allowOnce: "Autoriser une fois"
+    allowAlways: "Toujours autoriser cette compétence"
+    # Shown when the request can no longer be answered (e.g. the background
+    # was restarted while it was pending).
+    expired: "Cette demande d'autorisation a expiré"
+    perm:
+      pageExecuteJs: "Exécuter des scripts dans vos pages Web : lire et modifier leur contenu, et agir via vos sessions connectées"
+      vfsRead: "Lire les fichiers dans le dossier d'espace de travail de cette compétence"
+      vfsWrite: "Lire et écrire des fichiers dans le dossier d'espace de travail de cette compétence"
+      bgFetchAny: "Effectuez des requêtes réseau vers n'importe quel site Web en arrière-plan, en contournant les limites d'origine croisée"
+      # $1 = match pattern (host scope)
+      bgFetchPattern: "Effectuer des requêtes réseau en arrière-plan vers $1, en contournant les limites d'origine croisée"
+      chromeTabs: "Afficher et gérer les onglets du navigateur (ouvrir, fermer, déplacer, recharger) et capturer le contenu de l'onglet visible"
+      chromeWindows: "Afficher et gérer les fenêtres de votre navigateur"
+      chromeAlarms: "Planifiez et gérez les minuteries d'arrière-plan"
+      chromeWebNavigation: "Lire les détails de navigation de vos pages ouvertes et de leurs cadres"
+      chromeBookmarks: "Lire et modifier vos favoris"
+      chromeHistory: "Lire et modifier votre historique de navigation"
+      chromeCookies: "Lire, modifier et supprimer les cookies des sites que vous visitez, y compris les cookies de session de connexion normalement cachés des pages Web"
+      chromeTopSites: "Lire la liste de vos sites les plus visités"
+      chromeSessions: "Afficher et restaurer les onglets et les fenêtres récemment fermés, y compris les sessions synchronisées depuis vos autres appareils"
+      chromeDownloads: "Afficher et gérer vos téléchargements, et en démarrer de nouveaux"
+      chromeNotifications: "Créer et gérer les notifications système"
+      # $1 = chrome namespace
+      chromeFallback: "Appeler l'API chrome.$1 du navigateur"
+  model:
+    select: "Sélectionnez le modèle"
+    searchPlaceholder: "Rechercher des modèles…"
+    notFound: "Aucun modèle trouvé"
+    addMore: "Ouvrez les paramètres pour ajouter plus de fournisseurs"
+  thinking:
+    # $1 = current level label
+    label: "Réflexion : $1"
+    levels:
+      "off": "Désactivé"
+      minimal: "Minimal"
+      low: "Faible"
+      medium: "Moyen"
+      high: "Élevé"
+      xhigh: "Très élevé"
+      max: "Max."
+  tool:
+    args: "Arguments"
+    result: "Résultat"
+  mcpApp:
+    # Shown while the MCP App's HTML is being fetched from the server.
+    loading: "Chargement de la vue interactive…"
+    # Tooltip / label for the retry button when the fetch fails.
+    retry: "Réessayer"
+    # Fallback error message when the BG didn't supply one. Should rarely
+    # surface in practice — the BG always classifies into a `code` +
+    # `message` pair.
+    errorGeneric: "Échec du chargement de la vue interactive"
+    # Code-specific error copy. The BG's raw `message` (e.g. a transport
+    # error string) is appended as a secondary detail line where useful.
+    errorServerUnavailable: "Ce serveur MCP n'est plus disponible. Réactivez-le dans les paramètres pour afficher ce diagramme."
+    # $1 = raw failure detail from the BG (e.g. "connect ECONNREFUSED ...")
+    errorFetchFailed: "Impossible de charger la vue interactive : $1"
+  message:
+    # $1 = input tokens (formatted, e.g. "1.2k"), $2 = output tokens (formatted)
+    tokensInOut: "↑$1 ↓$2"
+    # Cache breakdown without write. $1 = uncached, $2 = cache hit (both formatted)
+    tokensInBreakdownHit: "$1 non mis en cache · $2 mis en cache"
+    # Cache breakdown with write. $1 = uncached, $2 = cache hit, $3 = cache write (all formatted)
+    tokensInBreakdownHitWrite: "$1 non mis en cache · $2 mis en cache · écrire $3"
+    # Tooltip/aria-label for the retry button on the latest assistant turn.
+    retry: "Réessayer"
+  compaction:
+    # Label on the divider marking where earlier context was folded into a summary.
+    divider: "Contexte antérieur compacté"
+    # Bottom status bar shown while the compaction LLM call is in flight.
+    status: "Compactage du contexte…"
+  session:
+    loading: "Chargement de la session…"
+    modelError: "Le modèle a renvoyé une erreur"
+    # Shown inside an assistant bubble when the user cancelled the run
+    # (either mid-stream or while a retry was rebuilding). Stays neutral
+    # — cancelling isn't an error, just a stopped attempt.
+    cancelled: "Annulé"
+    # `lastError` toast shown by the chat composer when send/retry is
+    # attempted before the chrome.runtime port has connected (typically
+    # right after SW wakes up or after a disconnect-retry).
+    notConnected: "Non connecté au service en arrière-plan — veuillez réessayer"
+    # Shown after the auto-reconnect has tried several times without
+    # success. Hints that recovery is in progress, doesn't promise a fix.
+    reconnecting: "Connexion perdue, nouvelle tentative…"
+    welcomeReady: "En quoi puis-je vous aider ?"
+    # Example prompt cards shown in the new-chat empty state. The *Title is
+    # the short card label; the *Prompt is the full text dropped into the
+    # composer when the card is clicked (user can edit before sending).
+    exampleSummarizeTitle: "Résumer cette page"
+    exampleSummarizePrompt: "Lisez le contenu de la page actuelle et résumez ses points clés de manière concise."
+    exampleTranslateTitle: "Traduire cette page"
+    exampleTranslatePrompt: "Traduisez le contenu principal de la page actuelle en anglais, en conservant la structure originale."
+    exampleExtractTitle: "Extraire les points clés"
+    exampleExtractPrompt: "Extrayez les informations clés de la page actuelle (titre, points principaux, liens importants) et organisez-les dans une liste."
+    exampleTabsTitle: "Organiser mes onglets"
+    exampleTabsPrompt: "Jetez un œil aux onglets que j'ai actuellement ouverts, regroupez-les par sujet et signalez les pages en double que je peux fermer."
+    scrollToBottom: "Aller au plus récent"
+
+# ─── Provider sub-components (OAuth / API Key / custom) ───
+provider:
+  section:
+    viaApiKey: "Via la clé API"
+    # $1 = number of hidden providers
+    showMore: "Afficher plus ($1)"
+    showLess: "Afficher moins"
+  status:
+    connected: "Connecté"
+    notConfigured: "Non configuré"
+    configured: "Configuré"
+    unverified: "Non vérifié"
+    verifying: "Vérification"
+    failed: "Échec"
+  oauth:
+    signIn: "Se connecter"
+    signOut: "se déconnecter"
+    loggedIn: "Connecté"
+    notLoggedIn: "Non connecté"
+    authorizing: "Autorisation…"
+    authFailed: "L'autorisation a échoué"
+    enterCode: "Entrez le code dans le navigateur :"
+    completeInBrowser: "Terminez l'autorisation dans la fenêtre du navigateur…"
+    descriptions:
+      githubCopilot: "Utilisez votre abonnement Copilot pour accéder à GPT/Claude"
+      openaiCodex: "Utilisez votre abonnement ChatGPT Plus/Pro"
+  apiKey:
+    placeholder: "Entrez la clé API"
+    disconnect: "Déconnecter"
+    noModels: "Aucun modèle disponible"
+    savedUnverified: "Enregistré, mais le test de connectivité a échoué"
+  summary:
+    # $1 = auth label (OAuth / API Key), $2 = model count
+    modelsAvailable: "$1 · $2 modèles disponibles"
+  form:
+    name: "Nom"
+    namePlaceholder: "par ex. Mon Ollama"
+    baseUrl: "URL de base"
+    baseUrlPlaceholder: "par ex. http://localhost:11434/v1"
+    apiKeyOptional: "Clé API (facultatif)"
+    apiKeyPlaceholder: "Laisser vide pour ignorer l'authentification"
+    models: "Modèles"
+    autoFetch: "Récupération automatique"
+    reasoning: "Raisonnement"
+    image: "Multimodal"
+    # $1 = model id
+    modelSettingsFor: "Paramètres du modèle pour $1"
+    # $1 = model id
+    removeModel: "Supprimer $1"
+    contextWindow: "Fenêtre contextuelle"
+    contextWindowPlaceholder: "128 000 (par défaut)"
+    maxTokens: "Sortie maximale"
+    maxTokensPlaceholder: "0 (illimité)"
+    tokensHint: "Un champ vide utilise les valeurs par défaut · La fenêtre de contexte détermine quand l'historique est compacté, ce n'est pas une limite stricte"
+    manualModelPlaceholder: "ID de modèle manuel"
+    addManual: "Ajouter un modèle manuellement"
+    advanced: "Avancé"
+    headers: "En-têtes personnalisés"
+    authOverrideHint: "Vous définissez à la fois une clé API et un en-tête d'autorisation ; la clé API gagne. Pour vous authentifier via l'en-tête, effacez la clé API ci-dessus."
+    addCustom: "Ajouter un fournisseur personnalisé"
+    fetchFailed: "Échec de la récupération des modèles, veuillez les ajouter manuellement"
+
+# ─── Tool runtime labels (shown in ToolCard) ───
+tools:
+  # $1 = mode (and optional selector suffix)
+  readPage: "Lecture du contenu de la page ($1)"
+  executeJs: "Exécution du script"
+  screenshot: "Prendre une capture d'écran de la page"
+  askUser: "En attente de la réponse de l'utilisateur"
+  pdf:
+    info: "Lecture des métadonnées PDF"
+    # $1 = page range (e.g. "1-10") or the literal "all pages"
+    read: "Lecture du texte PDF ($1)"
+    # $1 = search query (truncated)
+    search: "Recherche dans PDF de \"$1\""
+    # $1 = action name
+    unknown: "pdf: $1"
+  # $1 = skill name
+  runSkill: "Exécution du script de compétence $1"
+  # $1 = MCP server slug (display form), $2 = remote tool name
+  mcpCall: "$1 · $2"
+  fs:
+    # $1 = file path
+    createFile: "Création du fichier $1"
+    # $1 = file path
+    editFile: "Modification du fichier $1"
+    # $1 = directory path
+    mkdir: "Création du répertoire $1"
+    # $1 = old path
+    rename: "Renommer $1"
+    # $1 = path
+    delete: "Suppression de $1"
+    # $1 = file path
+    readFile: "Lecture du fichier $1"
+    # $1 = directory path
+    list: "Liste du répertoire $1"
+    # $1 = search pattern
+    searchFiles: "Recherche de fichiers \"$1\""
+    # $1 = search pattern
+    searchContent: "Recherche du contenu du fichier \"$1\""
+    # $1 = destination path
+    saveUrl: "Enregistrement de l'URL dans $1"
+  memory:
+    save: "Sauvegarde de la mémoire"
+    recall: "Rappel de mémoire"
+    forget: "Suppression de la mémoire"
+  chromeApi:
+    help: "Recherche de documents sur l'API Chrome"
+    # $1 = namespace, $2 = method
+    call: "Appel de chrome.$1.$2"
+  interact:
+    # $1 = target suffix (with leading space) or empty
+    click: "Clic$1"
+    dblclick: "Double-clic$1"
+    rightclick: "Clic droit$1"
+    hover: "Survol$1"
+    focus: "Mise au focus$1"
+    type: "Saisie de texte$1"
+    clear: "Effacement de l'entrée$1"
+    select: "Sélection de l'option$1"
+    scroll: "Défilement de la page"
+    # $1 = key name
+    keypress: "Appui sur la touche $1"
+    # $1 = target suffix (with leading space) or empty
+    wait: "En attente de l'apparition de l'élément$1"
+    waitHidden: "En attente de disparition de l'élément$1"
+    waitNavigation: "En attente du chargement de la page"
+    # $1 = step count
+    sequence: "Exécution d'une séquence d'actions ($1 étapes)"
+    # $1 = action name
+    unknown: "interact: $1"
+  inspect:
+    # $1 = selector
+    selector: "Inspection de $1"
+    # $1 = text query
+    text: "Inspection du texte \"$1\""
+    page: "Inspection de la page"
+  tab:
+    open: "Ouverture d'un nouvel onglet"
+    # $1 = tab id
+    close: "Fermeture de l'onglet $1"
+    # $1 = tab id
+    switch: "Passage à l'onglet $1"
+    reload: "Rechargement de la page"
+    listFrames: "Liste des frames de la page"
+    # $1 = action name
+    unknown: "tab: $1"
+
+# ─── Dialogs ───
+dialogs:
+  imagePreview:
+    title: "Aperçu de l'image"
+    alt: "Aperçu"
+  updateNotice:
+    title: "Nouvelle version disponible"
+    # $1 = latest version, $2 = current version
+    description: "Cebian v$1 est sorti. Vous êtes sur v$2."
+    updateNow: "Mettre à jour maintenant"
+    skipVersion: "Ignorer cette version"
+
+# ─── VFS browser entrypoint ───
+vfs:
+  backToRoot: "Retour à la racine"
+  zipping: "Compression…"
+  # $1 = line count
+  lines: "$1 ln"
+  # $1 = formatted file size
+  binaryFile: "[Fichier binaire — $1]"
+  # $1 = formatted file size
+  tooLargeToPreview: "Fichier trop volumineux pour être prévisualisé – $1. Utilisez plutôt Télécharger."
+  # $1 = path, $2 = formatted size, $3 = formatted limit
+  inlineTooLarge: "$1 ($2) — trop grand pour être affiché en ligne (max $3)"
+  # $1 = MIME type
+  inlineUnsupportedMime: "Type de fichier non pris en charge pour l'aperçu en ligne : $1"
+  # $1 = path, $2 = error message
+  inlineLoadFailed: "$1 — $2"
+  preview: "Aperçu"
+  viewSource: "Voir la source"
+  # $1 = path
+  pathNotFound: "Chemin introuvable : $1"
+  unknownError: "Erreur inconnue"
+  # Session whose workspace dir survives but the session itself was deleted. $1 = short id
+  unknownSession: "Conversation inconnue · $1"
+  untitledSession: "Conversation sans titre"
+  # $1 = formatted date
+  workspaceCreated: "Créé $1"
+
+# ─── Standalone user-permission page (entrypoints/user-permission) ───
+permission:
+  retry: "Demander à nouveau"
+  unknownType: "Demande d'autorisation non prise en charge."
+  microphone:
+    title: "Demander l'accès au microphone"
+    description: "Cebian a besoin d'accéder au microphone pour la saisie vocale. Cliquez sur le bouton ci-dessous, puis choisissez Autoriser dans la demande du navigateur."
+    allow: "Autoriser le microphone"
+    requesting: "En attente de votre réponse…"
+    granted: "Accès au microphone accordé. Cet onglet se fermera automatiquement."
+    dismissed: "La demande a été rejetée. Vous pouvez réessayer."
+    denied: "L'accès au microphone a été bloqué."
+    deniedHint: "Pour utiliser la saisie vocale, autorisez le microphone pour Cebian dans les paramètres Chrome - il vient de s'ouvrir dans un nouvel onglet."
+    deviceError: "Aucun microphone n'a été trouvé ou il n'est pas accessible. Vérifiez votre appareil et réessayez."
+
+# ─── Errors (toasts, thrown messages) ───
+errors:
+  oauth:
+    cancelled: "Annulé"
+    timeout: "L'autorisation a expiré"
+    noCode: "Aucun code d'autorisation reçu"
+    stateMismatch: "État d'autorisation non concordant"
+    # $1 = HTTP status
+    tokenExchangeFailed: "Échec de l'échange de jetons : $1"
+    missingTokenFields: "La réponse du jeton ne contient pas de champs obligatoires"
+    missingRefreshToken: "Aucun jeton d'actualisation reçu"
+    missingRefreshTokenLocal: "Jeton d'actualisation manquant"
+    # $1 = provider id
+    unknownProvider: "Fournisseur OAuth inconnu : $1"
+  network:
+    invalidUrl: "Format URL invalide"
+    unsupportedScheme: "Seuls les schémas http/https sont pris en charge"
+    # $1 = HTTP status
+    requestFailed: "Échec de la demande : $1"
+  mobile:
+    toggleFailed: "Échec du basculement en mode mobile"
+  skillPackage:
+    invalid: "Pack de compétences invalide."
+    tooLarge: "L'ensemble des compétences est trop important."
+    tooManyFiles: "Le package de compétences contient trop de fichiers."
+    missingEntry: "Le fichier SKILL.md est absent du package de compétences."
+    # $1 = path
+    unsafePath: "Chemin dangereux dans le package de compétences : $1"
+    # $1 = permission name
+    unsupportedPermission: "Autorisation non prise en charge demandée : $1"
+    # $1 = skill name
+    invalidName: "Nom de compétence invalide : $1"
+    # $1 = skill name
+    reservedName: "Le nom de la compétence est réservé : $1"
+    parseFrontmatter: "Échec de l'analyse du frontmatter de SKILL.md."

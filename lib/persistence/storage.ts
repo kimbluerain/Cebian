@@ -2,6 +2,9 @@ import { storage } from '#imports';
 // 合法档位由 pi 定义（运行时消费方），Cebian 只持久化其中一个值 → 直接复用其类型，
 // 避免与 pi-agent-core 的定义漂移（compaction / agent state 早已用其 7 档 off~max）
 import type { ThinkingLevel } from '@earendil-works/pi-agent-core';
+import type { LanguagePreference } from '@/lib/i18n-runtime';
+
+export type { LanguagePreference };
 
 // ─── Provider credential types ───
 
@@ -141,6 +144,11 @@ export const lastSelectedThinkingLevel = storage.defineItem<ThinkingLevel>(
 
 export const themePreference = storage.defineItem<'dark' | 'light' | 'system'>(
   'local:theme',
+  { fallback: 'system' },
+);
+
+export const languagePreference = storage.defineItem<LanguagePreference>(
+  'local:languagePreference',
   { fallback: 'system' },
 );
 

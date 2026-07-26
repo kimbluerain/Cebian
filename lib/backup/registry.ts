@@ -13,6 +13,7 @@ import {
   customProviders,
   userInstructions,
   themePreference,
+  languagePreference,
   lastSelectedThinkingLevel,
   mcpServers,
   providerCredentials,
@@ -273,6 +274,7 @@ function entry<T>(e: BackupEntry<T>): BackupEntry<any> {
 export const BACKUP_REGISTRY: BackupEntry<any>[] = [
   entry({ item: lastSelectedModel, storageClass: 'settings' }),
   entry({ item: compactionModel, storageClass: 'settings' }),
+  entry({ item: languagePreference, storageClass: 'settings' }),
   entry({
     item: customProviders,
     storageClass: 'settings',

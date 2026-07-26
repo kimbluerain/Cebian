@@ -15,6 +15,7 @@ import { isInjectablePage } from '@/lib/browser/tab-actions';
 import { vfs } from '@/lib/persistence/vfs';
 import { pendingChangelogVersion } from '@/lib/persistence/storage';
 import { isValidSessionId } from '@/lib/utils';
+import { initializeI18n } from '@/lib/i18n';
 
 /**
  * Grace period after the last subscribed port disconnects before the agent
@@ -27,7 +28,8 @@ import { isValidSessionId } from '@/lib/utils';
  */
 const AGENT_GRACE_PERIOD_MS = 60_000;
 
-export default defineBackground(() => {
+export default defineBackground(async () => {
+  await initializeI18n();
   console.log('Cebian background started', { id: browser.runtime.id });
 
   chrome.sidePanel

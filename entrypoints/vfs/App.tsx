@@ -17,8 +17,10 @@ import { Breadcrumbs } from './ui/Breadcrumbs';
 import { DirView } from './ui/DirView';
 import { FileView } from './ui/FileView';
 import type { FileMedia, ViewState } from './types';
+import { useAppLocale } from '@/hooks/useAppLocale';
 
 export default function App() {
+  useAppLocale();
   const [theme] = useStorageItem(themePreference, 'system');
   const [themeReady, setThemeReady] = useState(false);
   const [view, setView] = useState<ViewState>({ kind: 'loading' });

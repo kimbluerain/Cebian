@@ -3,11 +3,10 @@
  * lint-i18n.mjs — i18n regression guard.
  *
  * Three checks (any failure exits non-zero so the pre-commit hook blocks):
- *  1. Asserts the top-level keys in `locales/en.yml`, `locales/zh_CN.yml`,
- *     and `locales/zh_TW.yml` match the approved allow-list (the manifest
- *     exception + namespace namespaces). Catches accidental flat keys
- *     like top-level `cancel: ...`.
- *  2. Asserts full key parity (flat paths) across all three locale files.
+ *  1. Asserts the top-level keys in every shipped locale match the approved
+ *     allow-list (the manifest exception + namespace namespaces). Catches
+ *     accidental flat keys like top-level `cancel: ...`.
+ *  2. Asserts full key parity (flat paths) across all shipped locale files.
  *  3. Scans Cebian source for hard-coded Chinese characters in user-facing
  *     positions (JSX text, string literals in components/entrypoints).
  */
@@ -20,6 +19,15 @@ const ROOT = path.resolve(__dirname, '..');
 
 const SCAN_DIRS = ['components', 'entrypoints', 'lib'];
 const EXTENSIONS = new Set(['.ts', '.tsx']);
+const LOCALE_FILES = [
+  'locales/en.yml',
+  'locales/zh_CN.yml',
+  'locales/zh_TW.yml',
+  'locales/fr.yml',
+  'locales/ru.yml',
+  'locales/es.yml',
+  'locales/ar.yml',
+];
 
 // Files exempt from scanning (i18n source, design files, generated, etc.)
 const EXEMPT_FILE_REGEXES = [
@@ -125,7 +133,7 @@ async function flatKeyPaths(yamlPath) {
 
 async function checkLocaleAllowList() {
   const violations = [];
-  for (const file of ['locales/en.yml', 'locales/zh_CN.yml', 'locales/zh_TW.yml']) {
+  for (const file of LOCALE_FILES) {
     const abs = path.join(ROOT, file);
     let keys;
     try { keys = await topLevelKeys(abs); } catch { continue; }
@@ -139,7 +147,7 @@ async function checkLocaleAllowList() {
 }
 
 async function checkKeyParity() {
-  const files = ['locales/en.yml', 'locales/zh_CN.yml', 'locales/zh_TW.yml'];
+  const files = LOCALE_FILES;
   const keySets = {};
   const readErrors = [];
   for (const f of files) {
@@ -177,7 +185,7 @@ async function main() {
     console.log('✓ i18n lint: locale top-level keys conform to allow-list.');
   }
 
-  // ─── 1b. Full key parity (flat paths) across en/zh_CN/zh_TW ───
+  // ─── 1b. Full key parity across every shipped locale ───
   const { missing: parityMissing, readErrors } = await checkKeyParity();
   for (const { file, message } of readErrors) {
     hasFailure = true;
@@ -191,7 +199,7 @@ async function main() {
     }
     console.log('');
   } else if (readErrors.length === 0) {
-    console.log('✓ i18n lint: all keys are in parity across en/zh_CN/zh_TW.');
+    console.log('✓ i18n lint: all keys are in parity across every shipped locale.');
   }
 
   // ─── 2. Source scan for hard-coded Chinese ───

@@ -1,0 +1,830 @@
+# تعريب إضافة Cebian — العربية.
+# يجب تحديث هذا الملف بالتزامن مع locales/en.yml.
+# راجع .agents/skills/i18n-naming/SKILL.md.
+
+# ─── Manifest (flat top-level keys, see skill "Manifest localization") ───
+extName: "Cebian · وكيل AI مفتوح المصدر في اللوحة الجانبية"
+extDescription: "وكيل AI في اللوحة الجانبية. استخدم مفتاحك الخاص (OpenAI/Anthropic/Google) من دون حساب. يتضمن منتقي عناصر وأدوات MCP ومهارات. مرخّص بموجب AGPL-3.0 ويعمل محليًا أولًا."
+actionTitle: "فتح الشريط الجانبي لـ Cebian"
+
+# ─── Common (reused across the UI) ───
+common:
+  newChat: "دردشة جديدة"
+  send: "إرسال"
+  history: "السجل"
+  # History list date groupings (by last-activity time)
+  historyGroup:
+    today: "اليوم"
+    week: "7 أيام السابقة"
+    month: "30 يومًا السابقة"
+    older: "أقدم"
+  toggleTheme: "تبديل السمة"
+  settings: "إعدادات"
+  back: "رجوع"
+  openInNewTab: "افتح في علامة تبويب جديدة"
+  loading: "جارٍ التحميل…"
+  cancel: "إلغاء"
+  confirm: "تأكيد"
+  save: "حفظ"
+  delete: "حذف"
+  rename: "إعادة تسمية"
+  edit: "تحرير"
+  add: "إضافة"
+  headers:
+    keyPlaceholder: "اسم الرأس"
+    valuePlaceholder: "قيمة الرأس"
+    add: "أضف رأسًا"
+    remove: "إزالة الرأس"
+  code: "الرمز"
+  copy: "نسخ"
+  copied: "تم النسخ"
+  copyFailed: "فشل النسخ"
+  speak: "اقرأ بصوت عالٍ"
+  stopSpeaking: "توقف عن القراءة بصوت عالٍ"
+  # $1 = code language label (e.g. "Ts", "Python")
+  speakCodeSkipped: "تم تخطي كتلة التعليمات البرمجية $1"
+  speakCodeSkippedPlain: "تم تخطي كتلة التعليمات البرمجية"
+  download: "تحميل"
+  downloadFailed: "فشل التنزيل"
+  newFile: "ملف جديد"
+  newFolder: "مجلد جديد"
+  search: "بحث"
+  searchPlaceholder: "بحث…"
+  moreActions: "المزيد من الإجراءات"
+  empty:
+    history: "لا يوجد سجل بعد"
+    folder: "مجلد فارغ"
+  time:
+    justNow: "الآن"
+    # Time labels intentionally use abbreviations (min/h/d/mo/y) to avoid
+    # English plural-vs-singular branching at the call site ("1 min ago"
+    # reads naturally without a separate 0/1/n map).
+    # $1 = number of minutes
+    minutesAgo: "$1 منذ دقيقة"
+    # $1 = number of hours
+    hoursAgo: "منذ $1 س"
+    # $1 = number of days
+    daysAgo: "منذ $1 ي"
+    # $1 = number of months
+    monthsAgo: "$1 منذ شهر"
+    # $1 = number of years
+    yearsAgo: "منذ $1 سنة"
+  session:
+    deleteConfirmTitle: "هل تريد حذف الدردشة؟"
+    # $1 = session title
+    deleteConfirmDescription: "ستتم إزالة \"$1\" وملفات مساحة العمل الخاصة به نهائيًا. لا يمكن التراجع عن هذا."
+    running: "الوكيل قيد التشغيل"
+    # $1 = message count
+    messageCount:
+      0: "لا توجد رسائل"
+      1: "1 رسالة"
+      n: "$1 رسائل"
+
+# ─── In-page injected UI (floating ball, selection toolbar) ───
+pageActions:
+  ball:
+    tooltip: "افتح أو أغلق الشريط الجانبي Cebian"
+  toolbar:
+    explain: "شرح"
+    translate: "ترجمة"
+    summarize: "تلخيص"
+  result:
+    loading: "التفكير…"
+    error: "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    close: "إغلاق"
+    continue: "تابع في الشريط الجانبي"
+
+# ─── Settings hub ───
+settings:
+  nav:
+    aria: "التنقل في الإعدادات"
+    general: "عام"
+    providers: "موفرو AI"
+    instructions: "تعليمات"
+    prompts: "الموجّهات"
+    skills: "مهارات"
+    memory: "ذاكرة"
+    mcp: "خوادم MCP"
+    pageInteraction: "تفاعل الصفحة"
+    backup: "النسخ الاحتياطي والاستعادة"
+    storage: "نظام الملفات"
+    advanced: "متقدم"
+    about: "حول"
+  general:
+    title: "عام"
+    description: "اختر اللغة المستخدمة في Cebian وفي استجابات الذكاء الاصطناعي."
+    language:
+      title: "اللغة"
+      system: "اتباع لغة المتصفح"
+  providers:
+    title: "موفرو AI"
+  storage:
+    title: "نظام الملفات"
+    used: "المساحة المستعملة"
+    usedError: "تعذّر الحساب"
+    openBrowser: "فتح متصفح الملفات"
+    description: "تصفح الملفات التي أنشأها AI، مرتبة حسب المحادثة. المتصفح للقراءة فقط - استخدم زر التنزيل هناك للتصدير."
+  about:
+    title: "حول"
+    tagline: "AI مساعد الشريط الجانبي للمتصفح"
+    feedback: "ملاحظات"
+    checkUpdate: "التحقق من وجود تحديثات"
+    checking: "جارٍ التحقق…"
+    upToDate: "أنت على الإصدار الأحدث"
+    # $1 = new version string (e.g. "1.2.3")
+    updateAvailable: "الإصدار الجديد v$1 متاح"
+    viewInstallGuide: "عرض دليل التثبيت"
+    checkFailed: "فشل التحقق من التحديث"
+    followAuthor: "اتبع المؤلف"
+    socials:
+      wechat: "الحساب الرسمي على WeChat"
+      wechatHandle: "一只猫头猫"
+      bilibili: "Bilibili"
+      bilibiliHandle: "不想睡觉猫头猫"
+      xiaohongshu: "Xiaohongshu"
+      xiaohongshuHandle: "一只猫头猫"
+      x: "X"
+      xHandle: "@maotoumao0_0"
+  advanced:
+    title: "متقدم"
+    compaction:
+      label: "نموذج ضغط السياق"
+      hint: "النموذج المستخدم لضغط المحادثات الطويلة جدًا تلقائيًا. الإعدادات الافتراضية لنموذج المحادثة."
+      followMain: "نفس نموذج المحادثة"
+  pageInteraction:
+    title: "تفاعل الصفحة"
+    ball:
+      label: "الكرة العائمة"
+      hint: "إظهار كرة مثبّتة على صفحات الويب؛ انقر عليها لفتح الشريط الجانبي أو إغلاقه."
+    toolbar:
+      label: "شريط أدوات التحديد"
+      hint: "عند تحديد نص في إحدى الصفحات، قم بإظهار شريط أدوات صغير به نسخ وشرح وترجمة."
+    model:
+      label: "نموذج شريط الأدوات"
+      hint: "النموذج المستخدم في شريط الأدوات الشرح والترجمة. نموذج صغير ورخيص عادة ما يكون كافيا. الإعدادات الافتراضية لنموذج المحادثة."
+      followMain: "نفس نموذج المحادثة"
+    translate:
+      label: "لغة الترجمة المستهدفة"
+      hint: "اللغة التي يترجم إليها شريط الأدوات."
+      auto: "اتبع لغة الواجهة"
+  instructions:
+    title: "تعليمات"
+    label: "تعليمات مخصصة"
+    hint: "تم إلحاقه بعد القواعد الافتراضية. استخدمه لضبط اللغة أو النغمة أو الشخصية. لا يمكن تجاوز بروتوكولات الأداة أو قواعد السلامة."
+    placeholder: "على سبيل المثال\n- الرد باللغة الإنجليزية\n- اجعل الإجابات موجزة\n- الافتراضي هو TypeScript عند مناقشة التعليمات البرمجية"
+  prompts:
+    title: "الموجّهات"
+    newBody: "(اكتب مطالبتك هنا)"
+    # $1 = trigger character ("/")
+    hint: "قوالب سريعة قابلة لإعادة الاستخدام. قم بتشغيلها باستخدام $1 في إدخال الدردشة."
+    placeholders:
+      selectedText: "النص المحدد في الصفحة"
+      pageUrl: "الصفحة الحالية URL"
+      pageTitle: "عنوان الصفحة الحالية"
+      date: "التاريخ الحالي"
+      clipboard: "محتوى الحافظة"
+  memory:
+    title: "ذاكرة"
+    enable: "تمكين الذاكرة"
+    hint: "ذاكرة المحادثة المتبادلة. معطل بشكل افتراضي؛ عند التشغيل، يقوم المساعد بحفظ واسترجاع الحقائق الدائمة عنك عبر الدردشات."
+    newBody: "(اكتب المعلومة التي تريد تذكّرها هنا)"
+    organize:
+      title: "تنظيم الذاكرة"
+      hint: "دمج النسخ المكررة، وإسقاط الملاحظات التي لا معنى لها، وترتيب ملفات الذاكرة الخاصة بك في مسار واحد."
+      button: "تنظيم"
+      running: "تنظيم…"
+      model: "نموذج"
+      followActive: "نفس نموذج المحادثة"
+      auto: "التنظيم التلقائي"
+      autoHint: "قم بترتيب الذاكرة بشكل دوري في الخلفية بمجرد تراكم ما يكفي من الملاحظات الجديدة."
+      intervalLabel: "الحد الأدنى للفاصل الزمني (أيام)"
+      thresholdLabel: "عتبة التشغيل (ملاحظات جديدة منذ آخر تنظيم)"
+      # $1 = last run time
+      lastRun: "آخر تنظيم $1"
+      toast:
+        ok: "الذاكرة منظمة"
+        empty: "لا شيء للتنظيم"
+        conflict: "تم تغيير الذاكرة أثناء التشغيل — تم تخطيها، حاول مرة أخرى"
+        noModel: "لا يوجد نموذج قابل للاستخدام لتنظيم الذاكرة"
+        failed: "فشل تنظيم الذاكرة"
+  skills:
+    title: "مهارات"
+    newBody: "(اكتب تعليمات المهارات الخاصة بك هنا)"
+    create: "إنشاء مهارة"
+    hint: "حزم مهارات متعددة الملفات تتبع مواصفات agentskills.io؛ يحمّلها الوكيل عند الطلب."
+    import: "استيراد…"
+    exportCurrent: "تصدير"
+    exportAll: "تصدير الكل"
+    exportEmpty: "لا توجد مهارات متاحة للتصدير"
+    # $1 = skill name
+    exportSuccess: "تم التصدير \"$1\""
+    # $1 = number of skills exported
+    exportAllSuccess:
+      1: "تم تصدير مهارة واحدة"
+      n: "تم تصدير $1 مهارات"
+    # $1 = imported skill name
+    importSuccess: "تم استيراد \"$1\""
+    # $1 = number of skills imported
+    importSuccessBackup:
+      1: "مهارة واحدة مستوردة"
+      n: "تم استيراد $1 مهارات"
+    importDialog:
+      titleSingle: "مهارة الاستيراد"
+      titleBackup: "استيراد النسخ الاحتياطي للمهارة"
+      permissionsHeading: "الأذونات المطلوبة"
+      permissionsNone: "لا توجد أذونات خاصة مطلوبة."
+      hasScriptsWarning: "يحتوي على نصوص برمجية قابلة للتنفيذ تحت scripts/."
+      # $1 = file count
+      fileCount:
+        1: "1 ملف"
+        n: "ملفات $1"
+      # $1 = skill count
+      skillCount:
+        1: "1 مهارة"
+        n: "مهارات $1"
+      # $1 = source name (already exists in VFS), $2 = renamed target name
+      conflictNotice: "توجد بالفعل مهارة اسمها \"$1\". سيتم استيراده كـ \"$2\" إلا إذا قمت بالكتابة فوقه."
+      overwrite: "الكتابة فوق الموجودة"
+      keepBoth: "استيراد كجديد"
+      confirmOverwriteTitle: "هل تريد استبدال المهارة الموجودة؟"
+      # $1 = skill name(s), comma-separated
+      confirmOverwriteDescription: "سيتم استبدال \"$1\" ومسح أذوناته المحفوظة. هل تريد المتابعة؟"
+  mcp:
+    title: "خوادم MCP"
+    description: "صِل خوادم Model Context Protocol لإتاحة أدواتها للوكيل."
+    empty:
+      title: "لم يتم تكوين خوادم MCP"
+      hint: "إضافة خادم لتمديد الوكيل بأدوات خارجية."
+    actions:
+      add: "إضافة خادم MCP"
+      toggle: "تمكين الخادم"
+      edit: "تحرير الخادم"
+      delete: "حذف الخادم"
+      deleteConfirmTitle: "حذف خادم MCP؟"
+      # $1 = server name
+      deleteConfirmDescription: "ستتم إزالة \"$1\". لا يمكن التراجع عن هذا."
+    errors:
+      # $1 = server name
+      nameTaken: "يوجد بالفعل خادم MCP يسمى \"$1\"."
+      nameRequired: "اسم الخادم مطلوب."
+      urlRequired: "عنوان URL للخادم مطلوب."
+      # $1 = URL
+      urlInvalid: "عنوان URL غير صالح للخادم: $1"
+      # $1 = scheme (e.g. "ftp:")
+      urlScheme: "نظام URL غير مدعوم: $1"
+      bearerTokenRequired: "مطلوب رمز Bearer."
+      authHeaderConflict: "لا تقم بتعيين رأس التفويض يدويًا عند استخدام مصادقة الحامل - قم بتعيين الرمز المميز في حقل المصادقة بدلاً من ذلك."
+    status:
+      disabled: "معطّل"
+      idle: "في انتظار المكالمة الأولى"
+      connected: "متصل"
+      disconnected: "غير متصل"
+      probing: "إعادة الاتصال"
+      circuitOpen: "غير متاح"
+    form:
+      name: "اسم"
+      namePlaceholder: "مثل: weather أو github أو my-tools"
+      transport: "آلية النقل"
+      url: "URL"
+      urlPlaceholder: "https://example.com/mcp"
+      authType: "المصادقة"
+      authNone: "بلا مصادقة"
+      authBearer: "رمز Bearer"
+      bearerToken: "رمز مميز"
+      bearerTokenPlaceholder: "الصق رمز Bearer"
+      headers: "رؤوس مخصصة"
+  backup:
+    title: "النسخ الاحتياطي والاستعادة"
+    local:
+      title: "النسخ الاحتياطي المحلي"
+      description: "قم بتصدير كل شيء إلى ملف .zip الذي تحتفظ به بنفسك، واستعادته على جهاز آخر."
+      create: "إنشاء نسخة احتياطية"
+      restore: "استعادة من الملف..."
+    create:
+      title: "إنشاء نسخة احتياطية"
+      # $1 = formatted timestamp (e.g. "2026-06-09 14-30")
+      defaultName: "النسخ الاحتياطي $1"
+      nameLabel: "اسم"
+      # $1 = max name length (characters)
+      nameInvalid: "لا يمكن أن يحتوي الاسم على / \\ : * ? \" < > | أو تتجاوز أحرف $1"
+      descriptionLabel: "وصف"
+      descriptionPlaceholder: "وصف اختياري..."
+      mode: "وضع النسخ الاحتياطي"
+      modeFull: "النسخ الاحتياطي الكامل"
+      modeFullHint: "الجلسات والإعدادات والمهارات والمطالبات والذاكرة وبيانات الاعتماد"
+      modePartial: "النسخ الاحتياطي الجزئي"
+      modePartialHint: "اختر ما تريد تضمينه"
+      catSessions: "جلسات الدردشة"
+      catWorkspaces: "تضمين ملفات مساحة العمل"
+      catSettings: "الإعدادات العامة"
+      catSkillsPrompts: "المهارات والمطالبات"
+      catMemories: "ذاكرة"
+      catCredentials: "بيانات الاعتماد"
+      catCredentialsHint: "تتضمن مفاتيح API ورموز OAuth وما إلى ذلك."
+      encrypt: "تشفير النسخة الاحتياطية"
+      passwordPlaceholder: "كلمة المرور"
+      passwordHint: "لا يمكن استعادة كلمة المرور المنسية"
+      bannerInfo: "لا تتضمن النسخ الاحتياطية ملفات تعريف الارتباط للمتصفح أو حالة تسجيل الدخول؛ قد يحتاج بعض مقدمي الخدمة إلى إعادة تسجيل الدخول بعد الاستعادة على جهاز جديد"
+      bannerWarning: "تحتوي هذه النسخة الاحتياطية على مفاتيح API ورموز OAuth وأسرار أخرى. لا تشاركها مع أحد؛ يوصى بتمكين التشفير"
+      atLeastOne: "حدد فئة واحدة على الأقل لإجراء نسخ احتياطي لها"
+      success: "تم إنشاء النسخة الاحتياطية"
+      failed: "فشل النسخ الاحتياطي"
+    restore:
+      title: "استعادة النسخة الاحتياطية"
+      # $1 = source app version (e.g. "1.3.2")
+      source: "من Cebian v$1"
+      encrypted: "مشفرة"
+      passwordLabel: "كلمة المرور"
+      passwordPlaceholder: "أدخل كلمة المرور الاحتياطية"
+      wrongPassword: "كلمة مرور خاطئة أو نسخة احتياطية تالفة"
+      include: "استعادة المحتويات"
+      strategy: "كيفية استعادة"
+      merge: "دمج"
+      mergeHint: "إضافة وتحديث فقط؛ لا يحذف البيانات المحلية أبدًا"
+      replace: "استبدال"
+      replaceHint: "امسح الفئات المحددة أولاً، ثم قم باستعادتها تمامًا كما في النسخة الاحتياطية"
+      catSessions: "جلسات الدردشة"
+      catSettings: "الإعدادات العامة"
+      catSkillsPrompts: "المهارات والمطالبات"
+      catMemories: "ذاكرة"
+      catCredentials: "بيانات الاعتماد"
+      apply: "استعادة"
+      confirmReplaceTitle: "هل تريد استبدال البيانات المحلية؟"
+      confirmReplaceBody: "يقوم وضع الاستبدال بمسح الفئات المحددة قبل الاستعادة. لا يمكن التراجع عن هذا"
+      confirmReplaceCredentialsBody: "يقوم وضع الاستبدال بمسح الفئات المحددة قبل الاستعادة، ويكتب مفاتيح API والرموز المميزة من النسخة الاحتياطية على هذا الجهاز. لا يمكن التراجع عن هذا"
+      confirmCredentialsTitle: "هل تريد استعادة بيانات الاعتماد؟"
+      confirmCredentialsBody: "سيؤدي هذا إلى كتابة مفاتيح API والرموز المميزة من النسخة الاحتياطية على هذا الجهاز"
+      invalidFile: "هذا الملف ليس نسخة احتياطية صالحة لـ Cebian"
+      incompatible: "تم إنشاء هذه النسخة الاحتياطية بواسطة إصدار أحدث من Cebian ولا يمكن استعادتها"
+      corrupt: "هذه النسخة الاحتياطية تالفة أو غير كاملة ولا يمكن استعادتها"
+      passwordRequired: "هذه النسخة الاحتياطية مشفرة. أدخل كلمة المرور الخاصة به"
+      success: "اكتملت الاستعادة"
+      failed: "فشلت عملية الاستعادة"
+      nothingSelected: "حدد فئة واحدة على الأقل لاستعادتها"
+      # $1 = skipped summary, e.g. "Sessions 3 · Files 5"
+      partialSuccess: "اكتملت الاستعادة الجزئية (تم تخطي $1)"
+      # $1 = skipped count
+      skippedSessions: "جلسات $1"
+      # $1 = skipped count
+      skippedFiles: "الملفات $1"
+    webdav:
+      urlLabel: "الخادم URL"
+      urlPlaceholder: "https://dav.example.com/remote.php/dav"
+      usernameLabel: "اسم المستخدم"
+      usernamePlaceholder: "اسم المستخدم"
+      passwordLabel: "كلمة المرور"
+      passwordPlaceholder: "كلمة المرور أو كلمة مرور التطبيق"
+      directoryLabel: "المجلد البعيد"
+      directoryPlaceholder: "/cebian"
+      test: "اختبار الاتصال"
+      testSuccess: "الاتصال يعمل جيدًا"
+      save: "حفظ والاتصال"
+      title: "النسخ الاحتياطي WebDAV"
+      description: "قم بالنسخ الاحتياطي إلى خادم WebDAV واحتفظ بلقطات متعددة هناك، مع إمكانية استعادتها على أي جهاز."
+      notConfigured: "قم بتكوين اتصال WebDAV أولاً"
+      changeConnection: "تغيير الاتصال"
+      removeConnection: "قطع الاتصال"
+      removeConfirmTitle: "افصل WebDAV؟"
+      removeConfirmBody: "ستتم إزالة الاتصال المحفوظ (بما في ذلك كلمة المرور) من هذا الجهاز. يتم الاحتفاظ باللقطات التي تم تحميلها بالفعل إلى خادم WebDAV ويظل من الممكن الوصول إليها بعد إعادة الاتصال."
+      removeSuccess: "تمت إزالة اتصال WebDAV"
+      backupNow: "النسخ الاحتياطي إلى WebDAV"
+      refresh: "تحديث"
+      loading: "جارٍ التحميل…"
+      noSnapshots: "لا توجد لقطات حتى الآن"
+      restoreAction: "استعادة"
+      deleteAction: "حذف"
+      savedConnection: "تم حفظ الاتصال"
+      uploadSuccess: "تم الرفع على WebDAV"
+      deleteConfirmTitle: "هل تريد حذف هذه اللقطة؟"
+      # $1 = snapshot file name
+      deleteConfirmBody: "ستتم إزالة $1 نهائيًا من خادم WebDAV. لا يمكن التراجع عن هذا"
+      deleteSuccess: "تم حذف اللقطة"
+      deleteFailed: "فشل الحذف"
+      error:
+        network: "لا يمكن الوصول إلى خادم WebDAV - تحقق من URL وشبكتك"
+        timeout: "استغرق خادم WebDAV وقتًا طويلاً للاستجابة - تحقق من URL وشبكتك"
+        unauthorized: "فشلت المصادقة — تحقق من اسم المستخدم وكلمة المرور"
+        notFound: "لم يتم العثور على المسار البعيد"
+        conflict: "المجلد الأصلي غير موجود على الخادم"
+        invalid: "مسار غير صالح — الخادم URL أو المجلد أو اسم الملف غير آمن"
+        unexpected: "أرجع خادم WebDAV استجابة غير متوقعة"
+  editor:
+    selectFile: "حدد ملفًا لبدء التحرير"
+    saving: "جارٍ الحفظ…"
+    saveFailed: "فشل الحفظ"
+    unsaved: "غير محفوظ"
+    saved: "محفوظ"
+  files:
+    backToList: "العودة إلى قائمة الملفات"
+    selectOrCreate: "حدد أو قم بإنشاء ملف من اليسار"
+
+# ─── Chat surface ───
+chat:
+  composer:
+    placeholder: "اكتب \"/\" للأوامر..."
+    pickElement: "اختر العنصر"
+    cancelPick: "إلغاء الاختيار"
+    screenshot: "لقطة الشاشة"
+    uploadFile: "تحميل الملف"
+    mobileMode: "وضع الهاتف المحمول"
+    needModel: "يرجى تحديد نموذج AI أولًا"
+    goToSettings: "انتقل إلى الإعدادات"
+    readPromptFailed: "فشل في قراءة المطالبة"
+    elementAdded: "تمت إضافة العنصر بالفعل"
+    elementPickFailed: "فشل في اختيار العنصر"
+    elementPickUnsupported: "منتقي العناصر غير مدعوم في هذه الصفحة"
+    elementPickNavigated: "تم إلغاء منتقي العناصر - تم التنقل في الصفحة"
+    imageAlreadyAdded: "تمت إضافة الصورة بالفعل"
+    screenshotFailed: "فشلت لقطة الشاشة"
+    # $1 = max attachment count
+    maxAttachments: "يمكن إرفاق ما يصل إلى $1 ملفات"
+    # $1 = number of files actually added
+    truncatedFiles: "أُضيفت أول $1 ملفات فقط؛ تم بلوغ الحد"
+    # $1 = file name, $2 = size limit (formatted, e.g. "5 MB")
+    fileTooLarge: "$1 يتجاوز $2"
+    # $1 = file name
+    readFileFailed: "فشلت القراءة: $1"
+    # $1 = file name
+    unsupportedFileType: "نوع الملف غير المدعوم: $1"
+    modelNoImage: "النموذج الحالي لا يدعم الإدخال المتعدد الوسائط"
+    imageStripped: "تمت إزالة مرفقات الصور — النموذج الحالي لا يدعم الإدخال متعدد الوسائط"
+    noPrompts: "لا توجد موجّهات بعد — أنشئ واحدًا من إعدادات AI"
+    noMatch: "لا توجد نتائج"
+    iframeEnterHint: "⏎ إدخال"
+    # Voice input (local-first speech recognition with cloud fallback)
+    voiceStart: "الإدخال الصوتي"
+    voiceStop: "إيقاف الإدخال الصوتي"
+    voicePreparing: "تحضير نموذج الكلام..."
+    voiceNeedPermission: "يلزم الوصول إلى الميكروفون - امنحه في علامة التبويب التي تم فتحها للتو، ثم انقر على الميكروفون مرة أخرى."
+    voiceDenied: "تم حظر الوصول إلى الميكروفون. قم بالسماح له بـ Cebian في إعدادات Chrome، ثم حاول مرة أخرى."
+    voiceLanguageUnavailable: "التعرف على الكلام غير متاح للغة الحالية."
+    voiceNoSpeech: "لم يتم اكتشاف أي كلام. حاول ثانية."
+    voiceAudioCapture: "لم يتم العثور على ميكروفون، أو تعذر الوصول إليه."
+    voiceNetworkFailed: "تعذر الوصول إلى خدمة التعرف على الكلام. تحقق من شبكتك وحاول مرة أخرى."
+    voiceFailed: "فشل الإدخال الصوتي. يرجى المحاولة مرة أخرى."
+  attachments:
+    image: "صورة"
+    screenshot: "لقطة الشاشة"
+    imageAlt: "صورة المرفقات"
+    # $1 = event count, $2 = formatted duration (M:SS)
+    recordingMeta: "أحداث $1 · $2"
+    recordingTruncated: "مبتورة"
+    recordingDownload: "تنزيل التسجيل بصيغة JSON"
+    # $1 = event count, $2 = compact char count (e.g. 1.2K, 3M)
+    recordingHover: "أحداث $1 · ~$2 أحرف"
+  recorder:
+    start: "ابدأ بتسجيل إجراءات المستخدم"
+    stop: "إيقاف التسجيل (سيتم إرفاقه بالرسالة التالية)"
+    startRejectedBusy: "يتم بالفعل تسجيل لوحة جانبية أخرى. أوقفه أولاً لبدء تسجيل جديد."
+    autoStoppedEvents: "توقف التسجيل تلقائيًا: تم الوصول إلى حد الحدث"
+    autoStoppedTime: "توقف التسجيل تلقائيًا: تم الوصول إلى الحد الزمني"
+  askUser:
+    placeholder: "اكتب الرد..."
+    # Multi-question form (paged): navigation + per-question affordances
+    previous: "السابق"
+    next: "التالي"
+    submit: "إرسال"
+    skipped: "تم تخطيه"
+    multiHint: "حدد كل ما ينطبق"
+  permission:
+    # Permission prompt shown before a skill script runs. $1 = skill name, $2 = script path
+    title: "المهارة $1 تريد تشغيل $2"
+    requests: "يطلب هذه الأذونات:"
+    deny: "رفض"
+    allowOnce: "السماح مرة واحدة"
+    allowAlways: "اسمح دائمًا بهذه المهارة"
+    # Shown when the request can no longer be answered (e.g. the background
+    # was restarted while it was pending).
+    expired: "لقد انتهت صلاحية طلب الإذن هذا"
+    perm:
+      pageExecuteJs: "قم بتشغيل البرامج النصية في صفحات الويب الخاصة بك - اقرأ محتوى الصفحة وقم بتغييره، وقم بالتصرف خلال جلسات تسجيل الدخول الخاصة بك"
+      vfsRead: "اقرأ الملفات الموجودة في مجلد مساحة العمل الخاص بهذه المهارة"
+      vfsWrite: "قراءة وكتابة الملفات في مجلد مساحة العمل الخاص بهذه المهارة"
+      bgFetchAny: "قم بإجراء طلبات الشبكة إلى أي موقع ويب في الخلفية، وتجاوز حدود المصادر المشتركة"
+      # $1 = match pattern (host scope)
+      bgFetchPattern: "قم بإجراء طلبات شبكة خلفية إلى $1، وتجاوز الحدود المشتركة"
+      chromeTabs: "عرض وإدارة علامات تبويب المتصفح (فتح، إغلاق، نقل، إعادة تحميل) والتقاط محتويات علامة التبويب المرئية"
+      chromeWindows: "عرض وإدارة نوافذ المتصفح الخاص بك"
+      chromeAlarms: "جدولة وإدارة مؤقتات الخلفية"
+      chromeWebNavigation: "اقرأ تفاصيل التنقل لصفحاتك المفتوحة وإطاراتها"
+      chromeBookmarks: "قراءة وتعديل الإشارات المرجعية الخاصة بك"
+      chromeHistory: "قراءة وتعديل سجل التصفح الخاص بك"
+      chromeCookies: "قراءة ملفات تعريف الارتباط وتغييرها وحذفها للمواقع التي تزورها، بما في ذلك ملفات تعريف الارتباط الخاصة بجلسة تسجيل الدخول المخفية عادةً من صفحات الويب"
+      chromeTopSites: "اقرأ المواقع الأكثر زيارة لديك"
+      chromeSessions: "عرض واستعادة علامات التبويب والنوافذ المغلقة مؤخرًا، بما في ذلك الجلسات التي تمت مزامنتها من أجهزتك الأخرى"
+      chromeDownloads: "عرض وإدارة التنزيلات الخاصة بك، وبدء تنزيلات جديدة"
+      chromeNotifications: "إنشاء وإدارة إشعارات النظام"
+      # $1 = chrome namespace
+      chromeFallback: "استدعاء واجهة chrome.$1 API في المتصفح"
+  model:
+    select: "حدد النموذج"
+    searchPlaceholder: "بحث في النماذج..."
+    notFound: "لم يتم العثور على نماذج"
+    addMore: "افتح الإعدادات لإضافة المزيد من مقدمي الخدمة"
+  thinking:
+    # $1 = current level label
+    label: "التفكير: $1"
+    levels:
+      "off": "إيقاف"
+      minimal: "الحد الأدنى"
+      low: "منخفض"
+      medium: "متوسط"
+      high: "مرتفع"
+      xhigh: "مرتفع جدًا"
+      max: "الأعلى"
+  tool:
+    args: "المعاملات"
+    result: "النتيجة"
+  mcpApp:
+    # Shown while the MCP App's HTML is being fetched from the server.
+    loading: "جارٍ تحميل العرض التفاعلي…"
+    # Tooltip / label for the retry button when the fetch fails.
+    retry: "أعد المحاولة"
+    # Fallback error message when the BG didn't supply one. Should rarely
+    # surface in practice — the BG always classifies into a `code` +
+    # `message` pair.
+    errorGeneric: "فشل تحميل العرض التفاعلي"
+    # Code-specific error copy. The BG's raw `message` (e.g. a transport
+    # error string) is appended as a secondary detail line where useful.
+    errorServerUnavailable: "لم يعد خادم MCP هذا متاحًا. أعد تمكينه في الإعدادات لعرض هذا الرسم التخطيطي."
+    # $1 = raw failure detail from the BG (e.g. "connect ECONNREFUSED ...")
+    errorFetchFailed: "تعذر تحميل العرض التفاعلي: $1"
+  message:
+    # $1 = input tokens (formatted, e.g. "1.2k"), $2 = output tokens (formatted)
+    tokensInOut: "↑$1 ↓$2"
+    # Cache breakdown without write. $1 = uncached, $2 = cache hit (both formatted)
+    tokensInBreakdownHit: "$1 غير مخبأة · $2 مخبأة"
+    # Cache breakdown with write. $1 = uncached, $2 = cache hit, $3 = cache write (all formatted)
+    tokensInBreakdownHitWrite: "$1 غير مخبأة · $2 مخبأة · كتابة $3"
+    # Tooltip/aria-label for the retry button on the latest assistant turn.
+    retry: "أعد المحاولة"
+  compaction:
+    # Label on the divider marking where earlier context was folded into a summary.
+    divider: "تم ضغط السياق السابق"
+    # Bottom status bar shown while the compaction LLM call is in flight.
+    status: "ضغط السياق…"
+  session:
+    loading: "جارٍ تحميل الجلسة…"
+    modelError: "أرجع النموذج خطأ"
+    # Shown inside an assistant bubble when the user cancelled the run
+    # (either mid-stream or while a retry was rebuilding). Stays neutral
+    # — cancelling isn't an error, just a stopped attempt.
+    cancelled: "تم الإلغاء"
+    # `lastError` toast shown by the chat composer when send/retry is
+    # attempted before the chrome.runtime port has connected (typically
+    # right after SW wakes up or after a disconnect-retry).
+    notConnected: "غير متصل بخدمة الخلفية - يرجى المحاولة مرة أخرى"
+    # Shown after the auto-reconnect has tried several times without
+    # success. Hints that recovery is in progress, doesn't promise a fix.
+    reconnecting: "تم فقدان الاتصال، جارٍ إعادة المحاولة..."
+    welcomeReady: "ما الذي يمكنني مساعدتك به؟"
+    # Example prompt cards shown in the new-chat empty state. The *Title is
+    # the short card label; the *Prompt is the full text dropped into the
+    # composer when the card is clicked (user can edit before sending).
+    exampleSummarizeTitle: "تلخيص هذه الصفحة"
+    exampleSummarizePrompt: "اقرأ محتوى الصفحة الحالية وقم بتلخيص نقاطها الرئيسية بإيجاز."
+    exampleTranslateTitle: "ترجمة هذه الصفحة"
+    exampleTranslatePrompt: "ترجمة المحتوى الرئيسي للصفحة الحالية إلى اللغة الإنجليزية، مع الحفاظ على البنية الأصلية."
+    exampleExtractTitle: "استخراج النقاط الرئيسية"
+    exampleExtractPrompt: "استخرج المعلومات الأساسية من الصفحة الحالية (العنوان، النقاط الرئيسية، الروابط المهمة) وقم بتنظيمها في قائمة."
+    exampleTabsTitle: "تنظيم علامات التبويب الخاصة بي"
+    exampleTabsPrompt: "ألقِ نظرة على علامات التبويب المفتوحة حاليًا، وقم بتجميعها حسب الموضوع، وأشر إلى أي صفحات مكررة يمكنني إغلاقها."
+    scrollToBottom: "انتقل إلى الأحدث"
+
+# ─── Provider sub-components (OAuth / API Key / custom) ───
+provider:
+  section:
+    viaApiKey: "عبر API Key"
+    # $1 = number of hidden providers
+    showMore: "إظهار المزيد ($1)"
+    showLess: "عرض أقل"
+  status:
+    connected: "متصل"
+    notConfigured: "لم يتم تكوينه"
+    configured: "تم تكوينه"
+    unverified: "غير متحقق منه"
+    verifying: "جارٍ التحقق"
+    failed: "فشل"
+  oauth:
+    signIn: "تسجيل الدخول"
+    signOut: "تسجيل الخروج"
+    loggedIn: "تم تسجيل الدخول"
+    notLoggedIn: "لم يتم تسجيل الدخول"
+    authorizing: "جارٍ التفويض"
+    authFailed: "فشل التفويض"
+    enterCode: "أدخل الرمز في المتصفح:"
+    completeInBrowser: "أكمل التفويض في نافذة المتصفح المنبثقة..."
+    descriptions:
+      githubCopilot: "استخدم اشتراكك في Copilot للوصول إلى GPT/Claude"
+      openaiCodex: "استخدم اشتراكك في ChatGPT Plus/Pro"
+  apiKey:
+    placeholder: "أدخل API Key"
+    disconnect: "قطع الاتصال"
+    noModels: "لا توجد نماذج متاحة"
+    savedUnverified: "تم الحفظ، ولكن لم ينجح اختبار الاتصال"
+  summary:
+    # $1 = auth label (OAuth / API Key), $2 = model count
+    modelsAvailable: "$1 · يتوفر $2 نموذج"
+  form:
+    name: "اسم"
+    namePlaceholder: "على سبيل المثال بلدي Ollama"
+    baseUrl: "Base URL"
+    baseUrlPlaceholder: "على سبيل المثال http://localhost:11434/v1"
+    apiKeyOptional: "API Key (اختياري)"
+    apiKeyPlaceholder: "اتركه فارغًا لتخطي المصادقة"
+    models: "نماذج"
+    autoFetch: "جلب تلقائي"
+    reasoning: "الاستدلال"
+    image: "متعدد الوسائط"
+    # $1 = model id
+    modelSettingsFor: "إعدادات النموذج لـ $1"
+    # $1 = model id
+    removeModel: "إزالة $1"
+    contextWindow: "نافذة السياق"
+    contextWindowPlaceholder: "128000 (افتراضي)"
+    maxTokens: "الحد الأقصى للمخرجات"
+    maxTokensPlaceholder: "0 (غير محدود)"
+    tokensHint: "يستخدم الحقل الفارغ القيم الافتراضية · تحدد نافذة السياق وقت ضغط السجل وليست حدًا صارمًا"
+    manualModelPlaceholder: "Model ID يدوي"
+    addManual: "أضف النموذج يدويًا"
+    advanced: "متقدم"
+    headers: "رؤوس مخصصة"
+    authOverrideHint: "قمت بتعيين كلاً من API Key ورأس التفويض؛ يفوز API Key. للمصادقة عبر الرأس، قم بمسح API Key أعلاه."
+    addCustom: "إضافة مزود مخصص"
+    fetchFailed: "فشل جلب النماذج، يرجى إضافتها يدويًا"
+
+# ─── Tool runtime labels (shown in ToolCard) ───
+tools:
+  # $1 = mode (and optional selector suffix)
+  readPage: "قراءة محتوى الصفحة ($1)"
+  executeJs: "تشغيل البرنامج النصي"
+  screenshot: "أخذ لقطة للصفحة"
+  askUser: "في انتظار رد المستخدم"
+  pdf:
+    info: "قراءة بيانات PDF الوصفية"
+    # $1 = page range (e.g. "1-10") or the literal "all pages"
+    read: "قراءة نص PDF ($1)"
+    # $1 = search query (truncated)
+    search: "البحث في PDF عن \"$1\""
+    # $1 = action name
+    unknown: "pdf: $1"
+  # $1 = skill name
+  runSkill: "تشغيل البرنامج النصي لمهارة $1"
+  # $1 = MCP server slug (display form), $2 = remote tool name
+  mcpCall: "$1 · $2"
+  fs:
+    # $1 = file path
+    createFile: "إنشاء ملف $1"
+    # $1 = file path
+    editFile: "تحرير ملف $1"
+    # $1 = directory path
+    mkdir: "إنشاء الدليل $1"
+    # $1 = old path
+    rename: "إعادة تسمية $1"
+    # $1 = path
+    delete: "حذف $1"
+    # $1 = file path
+    readFile: "قراءة الملف $1"
+    # $1 = directory path
+    list: "عرض محتويات الدليل $1"
+    # $1 = search pattern
+    searchFiles: "البحث في الملفات \"$1\""
+    # $1 = search pattern
+    searchContent: "البحث في محتوى الملف \"$1\""
+    # $1 = destination path
+    saveUrl: "حفظ URL إلى $1"
+  memory:
+    save: "حفظ الذاكرة"
+    recall: "استرجاع الذاكرة"
+    forget: "حذف الذاكرة"
+  chromeApi:
+    help: "البحث عن مستندات Chrome API"
+    # $1 = namespace, $2 = method
+    call: "جارٍ الاتصال بـ chrome.$1.$2"
+  interact:
+    # $1 = target suffix (with leading space) or empty
+    click: "النقر على $1"
+    dblclick: "النقر المزدوج على $1"
+    rightclick: "النقر بزر الماوس الأيمن على $1"
+    hover: "تمرير المؤشر فوق$1"
+    focus: "التركيز على$1"
+    type: "كتابة النص$1"
+    clear: "مسح المدخلات$1"
+    select: "تحديد الخيار$1"
+    scroll: "تمرير الصفحة"
+    # $1 = key name
+    keypress: "الضغط على مفتاح $1"
+    # $1 = target suffix (with leading space) or empty
+    wait: "في انتظار ظهور العنصر$1"
+    waitHidden: "في انتظار اختفاء العنصر$1"
+    waitNavigation: "في انتظار تحميل الصفحة"
+    # $1 = step count
+    sequence: "تشغيل تسلسل الإجراءات (خطوات $1)"
+    # $1 = action name
+    unknown: "التفاعل: $1"
+  inspect:
+    # $1 = selector
+    selector: "فحص $1"
+    # $1 = text query
+    text: "فحص النص \"$1\""
+    page: "فحص الصفحة"
+  tab:
+    open: "فتح علامة تبويب جديدة"
+    # $1 = tab id
+    close: "إغلاق علامة التبويب $1"
+    # $1 = tab id
+    switch: "التبديل إلى علامة التبويب $1"
+    reload: "جارٍ إعادة تحميل الصفحة"
+    listFrames: "عرض إطارات الصفحة"
+    # $1 = action name
+    unknown: "علامة التبويب: $1"
+
+# ─── Dialogs ───
+dialogs:
+  imagePreview:
+    title: "معاينة الصورة"
+    alt: "معاينة"
+  updateNotice:
+    title: "الإصدار الجديد متاح"
+    # $1 = latest version, $2 = current version
+    description: "صدر Cebian v$1. إصدارك الحالي هو v$2."
+    updateNow: "قم بالتحديث الآن"
+    skipVersion: "تخطي هذا الإصدار"
+
+# ─── VFS browser entrypoint ───
+vfs:
+  backToRoot: "العودة إلى الجذر"
+  zipping: "الضغط…"
+  # $1 = line count
+  lines: "$1 ln"
+  # $1 = formatted file size
+  binaryFile: "[ملف ثنائي - $1]"
+  # $1 = formatted file size
+  tooLargeToPreview: "الملف كبير جدًا بحيث لا يمكن معاينته — $1. استخدم التنزيل بدلاً من ذلك."
+  # $1 = path, $2 = formatted size, $3 = formatted limit
+  inlineTooLarge: "$1 ($2) - كبير جدًا بحيث لا يمكن عرضه في السطر (الحد الأقصى $3)"
+  # $1 = MIME type
+  inlineUnsupportedMime: "نوع الملف غير المدعوم للمعاينة المضمنة: $1"
+  # $1 = path, $2 = error message
+  inlineLoadFailed: "$1 — $2"
+  preview: "معاينة"
+  viewSource: "عرض المصدر"
+  # $1 = path
+  pathNotFound: "لم يتم العثور على المسار: $1"
+  unknownError: "خطأ غير معروف"
+  # Session whose workspace dir survives but the session itself was deleted. $1 = short id
+  unknownSession: "محادثة غير معروفة · $1"
+  untitledSession: "محادثة بلا عنوان"
+  # $1 = formatted date
+  workspaceCreated: "تم إنشاء $1"
+
+# ─── Standalone user-permission page (entrypoints/user-permission) ───
+permission:
+  retry: "اطلب مرة أخرى"
+  unknownType: "طلب إذن غير معتمد."
+  microphone:
+    title: "طلب الوصول إلى الميكروفون"
+    description: "يحتاج Cebian إلى الوصول إلى الميكروفون لإدخال الصوت. انقر فوق الزر أدناه، ثم اختر \"السماح\" في مطالبة المتصفح."
+    allow: "السماح بالميكروفون"
+    requesting: "في انتظار استجابتك…"
+    granted: "تم منح الوصول إلى الميكروفون. سيتم إغلاق علامة التبويب هذه تلقائيًا."
+    dismissed: "تم تجاهل الطلب. يمكنك المحاولة مرة أخرى."
+    denied: "تم حظر الوصول إلى الميكروفون."
+    deniedHint: "لاستخدام الإدخال الصوتي، اسمح للميكروفون بـ Cebian في إعدادات Chrome - لقد تم فتحه للتو في علامة تبويب جديدة."
+    deviceError: "لم يتم العثور على ميكروفون، أو تعذر الوصول إليه. تحقق من جهازك وحاول مرة أخرى."
+
+# ─── Errors (toasts, thrown messages) ───
+errors:
+  oauth:
+    cancelled: "تم الإلغاء"
+    timeout: "انتهت مهلة التفويض"
+    noCode: "لم يتم استلام رمز التفويض"
+    stateMismatch: "عدم تطابق الحالة"
+    # $1 = HTTP status
+    tokenExchangeFailed: "فشل تبادل الرمز المميز: $1"
+    missingTokenFields: "استجابة الرمز المميز تفتقد الحقول المطلوبة"
+    missingRefreshToken: "لم يتم تلقي رمز التحديث"
+    missingRefreshTokenLocal: "رمز التحديث مفقود"
+    # $1 = provider id
+    unknownProvider: "موفر OAuth غير معروف: $1"
+  network:
+    invalidUrl: "تنسيق URL غير صالح"
+    unsupportedScheme: "يتم دعم أنظمة http/https فقط"
+    # $1 = HTTP status
+    requestFailed: "فشل الطلب: $1"
+  mobile:
+    toggleFailed: "فشل في تبديل وضع الهاتف المحمول"
+  skillPackage:
+    invalid: "حزمة المهارات غير صالحة."
+    tooLarge: "حزمة المهارات كبيرة جدًا."
+    tooManyFiles: "تحتوي حزمة المهارات على عدد كبير جدًا من الملفات."
+    missingEntry: "يفتقد حزمة المهارات ملف SKILL.md."
+    # $1 = path
+    unsafePath: "المسار غير الآمن في حزمة المهارات: $1"
+    # $1 = permission name
+    unsupportedPermission: "طلب إذن غير معتمد: $1"
+    # $1 = skill name
+    invalidName: "اسم المهارة غير صالح: $1"
+    # $1 = skill name
+    reservedName: "اسم المهارة محجوز: $1"
+    parseFrontmatter: "فشل تحليل البيانات الوصفية في SKILL.md."

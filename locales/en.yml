@@ -98,6 +98,7 @@ pageActions:
 settings:
   nav:
     aria: "Settings navigation"
+    general: "General"
     providers: "AI providers"
     instructions: "Instructions"
     prompts: "Prompts"
@@ -109,6 +110,12 @@ settings:
     storage: "Filesystem"
     advanced: "Advanced"
     about: "About"
+  general:
+    title: "General"
+    description: "Choose the language used throughout Cebian and for AI responses."
+    language:
+      title: "Language"
+      system: "Follow browser"
   providers:
     title: "AI providers"
   storage:

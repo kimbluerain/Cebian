@@ -1,7 +1,15 @@
 import { Agent, type AgentOptions, type AgentMessage, type AgentTool } from '@earendil-works/pi-agent-core';
 import type { Api, Model, Message } from '@earendil-works/pi-ai';
 import { streamSimple } from '@earendil-works/pi-ai/compat';
-import { providerCredentials, userInstructions as userInstructionsStorage, memorySettings, type OAuthCredential, type ThinkingLevel } from '@/lib/persistence/storage';
+import { browser } from 'wxt/browser';
+import {
+  languagePreference,
+  providerCredentials,
+  userInstructions as userInstructionsStorage,
+  memorySettings,
+  type OAuthCredential,
+  type ThinkingLevel,
+} from '@/lib/persistence/storage';
 import { getValidOAuthToken } from '@/lib/providers/oauth';
 import { DEFAULT_SYSTEM_PROMPT } from '@/lib/agent/system-prompt';
 import { isCompactionSummary } from '@/lib/agent/compaction';
@@ -11,6 +19,12 @@ import { buildTextPrefix, type Attachment } from '@/lib/agent/attachments';
 import { scanSkillIndex, buildSkillsBlock } from '@/lib/ai-config/scanner';
 import { MEMORY_INSTRUCTIONS, memoryLimitationLine } from '@/lib/memory/prompt';
 import { scanMemoryIndex, buildMemoriesBlock, buildUserProfileBlock } from '@/lib/memory/index-scan';
+import {
+  LOCALE_NAMES,
+  getBrowserLanguage,
+  resolveAppLocale,
+  type AppLocale,
+} from '@/lib/i18n-runtime';
 
 // ─── Provider credential resolution ───
 
@@ -57,16 +71,31 @@ export async function resolveProviderApiKey(
  * 实时性代价，低频可接受）。system 末尾只有一个缓存断点，skills 与 instructions
  * 谁先谁后不影响命中率，顺序仅取语义可读性。
  */
-function buildSystemPrompt(
+export function buildSystemPrompt(
+  sessionId: string,
   userInstructions: string,
   skillsBlock?: string,
+  locale: AppLocale = 'en',
   variables: Record<string, string> = {},
 ): string {
+  const promptVariables: Record<string, string> = {
+    SESSION_ID: sessionId,
+    ...variables,
+  };
   const basePrompt = DEFAULT_SYSTEM_PROMPT.replace(
     /\{\{(\w+)\}\}/g,
-    (match, name: string) => (Object.hasOwn(variables, name) ? variables[name] : match),
+    (match, name: string) => (
+      Object.hasOwn(promptVariables, name) ? promptVariables[name] : match
+    ),
   );
-  const parts: string[] = [basePrompt];
+  const parts: string[] = [
+    basePrompt,
+    `<language-preference>
+Default response language: ${LOCALE_NAMES[locale]}.
+Use this language for page analysis, summaries, translation when the target language is unspecified, tool actions and tool results, explanations, clarifications, and ordinary answers.
+If the user's current message explicitly requests another language, follow that request for the current response.
+</language-preference>`,
+  ];
 
   const trimmedSkills = skillsBlock?.trim();
   if (trimmedSkills) {
@@ -144,19 +173,23 @@ export async function composeUserMessage(text: string, attachments: Attachment[]
  * 化」的 diff 逻辑。
  */
 export async function composeSystemPrompt(sessionId: string, memoryEnabled?: boolean): Promise<string> {
-  const [instructions, skillMetas] = await Promise.all([
+  const [instructions, skillMetas, preference] = await Promise.all([
     userInstructionsStorage.getValue(),
     scanSkillIndex(),
+    languagePreference.getValue(),
   ]);
   // memoryEnabled 由调用方传入时复用其快照（让同一轮的 system / user 注入读同一个值）；
   // 未传时（如初始建会话路径）自行读取。
   const enabled = memoryEnabled ?? (await memorySettings.getValue()).enabled;
   const skillsBlock = buildSkillsBlock(skillMetas);
+  const locale = resolveAppLocale(
+    preference,
+    getBrowserLanguage(() => browser.i18n.getUILanguage()),
+  );
   // 「会话域 → 模板变量」的翻译层：本函数是唯一认识 session 概念、并把它映射成
   // 纯装配器 buildSystemPrompt 所需的 `{{KEY}}` 变量表的地方。新增占位符只改这里。
   // 记忆开启时填入指引段（前后加空行作分隔），关闭时为空串（base 逐字节回到原样）。
-  return buildSystemPrompt(instructions || '', skillsBlock, {
-    SESSION_ID: sessionId,
+  return buildSystemPrompt(sessionId, instructions || '', skillsBlock, locale, {
     MEMORY_LIMITATION: memoryLimitationLine(enabled),
     MEMORY_SECTION: enabled ? `\n${MEMORY_INSTRUCTIONS}\n` : '',
   });

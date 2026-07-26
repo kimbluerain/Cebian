@@ -11,6 +11,7 @@ import { useStorageItem } from '@/hooks/useStorageItem';
 import { useChangelogOnUpdate } from '@/hooks/useChangelogOnUpdate';
 import { themePreference } from '@/lib/persistence/storage';
 import { ChatPage } from './pages/chat';
+import { useAppLocale } from '@/hooks/useAppLocale';
 import { useSidePanelToggle } from './useSidePanelToggle';
 import { useSidePanelHandoff } from './useSidePanelHandoff';
 
@@ -33,6 +34,7 @@ function applyTheme(resolved: 'dark' | 'light') {
 }
 
 function App() {
+  useAppLocale();
   const [theme, setTheme] = useStorageItem(themePreference, 'system');
   const [themeReady, setThemeReady] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);

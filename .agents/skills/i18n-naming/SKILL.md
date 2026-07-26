@@ -1,6 +1,6 @@
 ---
 name: i18n-naming
-description: Cebian project i18n key naming, placeholder, pluralization, file layout, and glossary conventions. MUST be used whenever adding, editing, refactoring, or reviewing any translation key in `locales/*.yml`, any `t(...)` call in source code, or any `__MSG_*__` placeholder in manifest. Also triggers when reviewing diffs that touch i18n files, when proposing new user-facing strings, or when validating translation completeness/consistency between `en.yml`, `zh_CN.yml`, and `zh_TW.yml`.
+description: Cebian project i18n key naming, placeholder, pluralization, file layout, and glossary conventions. MUST be used whenever adding, editing, refactoring, or reviewing any translation key in `locales/*.yml`, any `t(...)` call in source code, or any `__MSG_*__` placeholder in manifest. Also triggers when reviewing diffs that touch i18n files, when proposing new user-facing strings, or when validating translation completeness/consistency across all shipped locales.
 ---
 
 # Cebian i18n Naming & Convention Skill
@@ -12,20 +12,24 @@ translation work — both authoring and review — must follow these rules.
 ## When to apply
 
 - Adding any new `t('...')` call in source.
-- Editing any of `locales/en.yml`, `locales/zh_CN.yml`, or `locales/zh_TW.yml`.
+- Editing any file in `locales/*.yml`.
 - Reviewing a diff that touches i18n.
 - Validating that a translation set is complete & consistent.
 - Adding a manifest-level localized string (`__MSG_*__`).
 
 ## Languages & file layout
 
-Cebian ships **three independently maintained** locales:
+Cebian ships **seven independently maintained** locales:
 
-- `en` — default (fallback for all non-Chinese users)
+- `en` — default fallback
 - `zh_CN` — Simplified Chinese (Mainland conventions)
 - `zh_TW` — Traditional Chinese (Taiwan conventions; also serves HK users
   via Chrome's `zh_TW → zh → default` fallback chain when no `zh_HK` is
   present — we do not ship a separate `zh_HK`)
+- `fr` — French
+- `ru` — Russian
+- `es` — Spanish
+- `ar` — Arabic (rendered right-to-left)
 
 Source files live at:
 
@@ -33,14 +37,18 @@ Source files live at:
 locales/en.yml
 locales/zh_CN.yml
 locales/zh_TW.yml
+locales/fr.yml
+locales/ru.yml
+locales/es.yml
+locales/ar.yml
 ```
 
-All three are **hand-authored** and must respect each language's idiomatic
+All seven are **hand-authored** and must respect each language's idiomatic
 style. `zh_TW` is NOT a mechanical character conversion of `zh_CN`; word
 choice differs (see the Traditional Chinese glossary below).
 
 The WXT module compiles them into
-`.output/<browser>/_locales/{en,zh_CN,zh_TW}/messages.json` at build
+`.output/<browser>/_locales/{en,zh_CN,zh_TW,fr,ru,es,ar}/messages.json` at build
 time. Never edit generated `messages.json` files by hand. Chrome's
 `_locales/` directory does not accept a bare `zh` folder, which is why
 we ship `zh_CN` and `zh_TW` separately.
@@ -273,23 +281,25 @@ usage frequently picks a different word entirely.
 3. Add the same key to `locales/zh_TW.yml` (Traditional, Taiwan style).
    This is NOT a character conversion of `zh_CN` — use Taiwan-idiomatic
    word choices per the Traditional Chinese glossary below.
-4. Update the call site to `t('your.key')` (or `t('your.key', [arg1, ...])`).
-5. If using positional placeholders, document the meaning of each `$N`
-   with an inline YAML comment on the preceding line, in all three locales.
-6. Run `pnpm check` (compiles types and runs the i18n lint).
+4. Add idiomatic translations to `locales/fr.yml`, `locales/ru.yml`,
+   `locales/es.yml`, and `locales/ar.yml`.
+5. Update the call site to `t('your.key')` (or `t('your.key', [arg1, ...])`).
+6. If using positional placeholders, document the meaning of each `$N`
+   with an inline YAML comment on the preceding line, in all seven locales.
+7. Run `pnpm check` (compiles types and runs the i18n lint).
 
 ## Review checklist
 
 Run through this list explicitly when reviewing any i18n-touching diff.
 Cite each item as pass/fail.
 
-1. **Key parity**: every key in `en.yml`, `zh_CN.yml`, and `zh_TW.yml`
-   matches the same set. No orphans in any locale.
+1. **Key parity**: every key matches the same set across all seven locale
+   files. No orphans in any locale.
 2. **Placeholder index parity**: for every key, the set of `$N` indices
-   in en, zh_CN, and zh_TW is **identical** (same numeric set, same
-   count). The surrounding text may differ for word order.
+   is **identical** across all seven locales (same numeric set, same count).
+   The surrounding text may differ for word order.
 3. **Pluralization parity**: any plural key (with `0`/`1`/`n` subkeys)
-   has the same subkey set in all three languages.
+   has the same subkey set in all seven languages.
 4. **Namespace conformance**: every new key sits under one of the
    approved top-level namespaces.
 5. **Naming conformance**: every segment is lowerCamelCase; final segment
@@ -298,8 +308,8 @@ Cite each item as pass/fail.
    the canonical zh translation. Flag deviations.
 7. **Style conformance**: buttons are verb phrases; zh punctuation is
    full-width; ellipsis is `…`; no trailing punctuation in button labels.
-8. **Placeholder doc comment present** for every key with `$N`, in both
-   locales.
+8. **Placeholder doc comment present** for every key with `$N`, in every
+   locale.
 9. **No HTML / markdown / interpolated keys** in message strings.
 10. **Reuse check**: does an existing `common.*` key already cover this?
     If yes, prefer reusing.

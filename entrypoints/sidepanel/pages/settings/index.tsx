@@ -14,6 +14,7 @@ import { BackupSection } from '@/components/settings/sections/BackupSection';
 import { StorageSection } from '@/components/settings/sections/StorageSection';
 import { AdvancedSection } from '@/components/settings/sections/AdvancedSection';
 import { AboutSection } from '@/components/settings/sections/AboutSection';
+import { GeneralSection } from '@/components/settings/sections/GeneralSection';
 import { lastSettingsSection } from '@/lib/persistence/storage';
 
 interface SettingsRoutesProps {
@@ -40,6 +41,7 @@ export function SettingsRoutes({ basePath, showBackButton = false, showOpenInTab
     <Routes>
       <Route element={<SettingsLayout basePath={basePath} showBackButton={showBackButton} showOpenInTab={showOpenInTab} onBack={onBack} />}>
         <Route index element={<SettingsIndexRedirect />} />
+        <Route path="general" element={<GeneralSection />} />
         <Route path="providers" element={<ProvidersSection />} />
         <Route path="instructions" element={<InstructionsSection />} />
         <Route path="prompts/*" element={<PromptsSection />} />
