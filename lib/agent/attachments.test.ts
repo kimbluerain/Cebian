@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  appendAttachmentWithinLimit,
+  availableAttachmentSlots,
   PendingAttachmentReadQueue,
   getFileDragTransition,
   hasSendableChatContent,
@@ -81,6 +83,38 @@ describe('PendingAttachmentReadQueue', () => {
     expect(queue.pendingCount).toBe(0);
   });
 
+  it('continues flushing and resolves waiters when commit throws', async () => {
+    const committed: string[] = [];
+    const queue = new PendingAttachmentReadQueue<string>(10);
+
+    queue.enqueue(0, [
+      { read: async () => 'broken', commit: () => { throw new Error('commit failed'); } },
+      { read: async () => 'next', commit: value => committed.push(value) },
+    ]);
+
+    await queue.waitForIdle();
+    expect(committed).toEqual(['next']);
+    expect(queue.pendingCount).toBe(0);
+  });
+
+  it('continues flushing and resolves waiters when onError throws', async () => {
+    const committed: string[] = [];
+    const queue = new PendingAttachmentReadQueue<string>(10);
+
+    queue.enqueue(0, [
+      {
+        read: async () => { throw new Error('read failed'); },
+        commit: () => undefined,
+        onError: () => { throw new Error('error handler failed'); },
+      },
+      { read: async () => 'next', commit: value => committed.push(value) },
+    ]);
+
+    await queue.waitForIdle();
+    expect(committed).toEqual(['next']);
+    expect(queue.pendingCount).toBe(0);
+  });
+
   it('cancels pending reads so an old session cannot commit late results', async () => {
     const oldRead = deferred<string>();
     const commit = vi.fn();
@@ -95,6 +129,19 @@ describe('PendingAttachmentReadQueue', () => {
     await Promise.resolve();
     expect(commit).not.toHaveBeenCalled();
     expect(queue.pendingCount).toBe(0);
+  });
+});
+
+describe('attachment capacity', () => {
+  it('reserves pending file reads for every attachment producer', () => {
+    expect(availableAttachmentSlots(7, 2, 10)).toBe(1);
+    expect(availableAttachmentSlots(9, 2, 10)).toBe(0);
+  });
+
+  it('guards the final append even when an async producer finishes late', () => {
+    expect(appendAttachmentWithinLimit(['a'], 'b', 2)).toEqual(['a', 'b']);
+    const full = ['a', 'b'];
+    expect(appendAttachmentWithinLimit(full, 'late', 2)).toBe(full);
   });
 });
 

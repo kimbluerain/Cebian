@@ -100,6 +100,22 @@ export function hasSendableChatContent(text: string, attachmentCount: number): b
   return text.trim().length > 0 || attachmentCount > 0;
 }
 
+export function availableAttachmentSlots(
+  committedCount: number,
+  pendingCount: number,
+  limit = MAX_ATTACHMENT_COUNT,
+): number {
+  return Math.max(0, limit - committedCount - pendingCount);
+}
+
+export function appendAttachmentWithinLimit<T>(
+  current: T[],
+  attachment: T,
+  limit = MAX_ATTACHMENT_COUNT,
+): T[] {
+  return current.length < limit ? [...current, attachment] : current;
+}
+
 export interface PendingAttachmentRead<T> {
   read: () => Promise<T>;
   commit: (value: T) => void;
@@ -133,7 +149,7 @@ export class PendingAttachmentReadQueue<T> {
   }
 
   enqueue(committedCount: number, reads: readonly PendingAttachmentRead<T>[]): number {
-    const available = Math.max(0, this.limit - committedCount - this.entries.length);
+    const available = availableAttachmentSlots(committedCount, this.entries.length, this.limit);
     const accepted = reads.slice(0, available);
     if (accepted.length === 0) return 0;
 
@@ -184,8 +200,12 @@ export class PendingAttachmentReadQueue<T> {
   private flushSettled(): void {
     while (this.entries[0]?.settled) {
       const entry = this.entries.shift()!;
-      if (entry.error === undefined) entry.commit(entry.value as T);
-      else entry.onError?.(entry.error);
+      try {
+        if (entry.error === undefined) entry.commit(entry.value as T);
+        else entry.onError?.(entry.error);
+      } catch {
+        // Consumer callbacks must not strand later reads or idle waiters.
+      }
       this.onPendingChange?.(this.entries.length);
     }
     if (this.entries.length === 0) this.resolveWaiters(this.generation);

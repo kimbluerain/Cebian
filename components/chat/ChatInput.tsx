@@ -23,7 +23,8 @@ import { CEBIAN_PROMPTS_DIR } from '@/lib/persistence/vfs-paths';
 import {
   MAX_ATTACHMENT_COUNT, MAX_IMAGE_SIZE, MAX_TEXT_FILE_SIZE,
   RECORDING_MIME,
-  PendingAttachmentReadQueue, getFileDragTransition, hasFileDataTransfer, hasSendableChatContent,
+  PendingAttachmentReadQueue, appendAttachmentWithinLimit, availableAttachmentSlots,
+  getFileDragTransition, hasFileDataTransfer, hasSendableChatContent,
   isImageFile, isTextFile,
   type FileDragEvent,
   type Attachment,
@@ -83,9 +84,13 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   // `await recorder.stop()` resumes — so we keep this ref so handleSend
   // can read the post-stop attachment list without waiting for a render.
   const attachmentsRef = useRef<Attachment[]>([]);
+  const [pendingFileReadCount, setPendingFileReadCount] = useState(0);
   const pendingFileReadsRef = useRef<PendingAttachmentReadQueue<Attachment> | null>(null);
   if (!pendingFileReadsRef.current) {
-    pendingFileReadsRef.current = new PendingAttachmentReadQueue(MAX_ATTACHMENT_COUNT);
+    pendingFileReadsRef.current = new PendingAttachmentReadQueue(
+      MAX_ATTACHMENT_COUNT,
+      setPendingFileReadCount,
+    );
   }
   const [isPicking, setIsPicking] = useState(false);
   // History navigation: null = editing the current draft; otherwise points
@@ -138,7 +143,9 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     setAttachments((prev) => {
       if (!prev.some((a) => a.type === 'image')) return prev;
       toast.info(t('chat.composer.imageStripped'));
-      return prev.filter((a) => a.type !== 'image');
+      const next = prev.filter((a) => a.type !== 'image');
+      attachmentsRef.current = next;
+      return next;
     });
   }, [supportsImage]);
 
@@ -293,9 +300,12 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     el.style.height = Math.min(el.scrollHeight, 150) + 'px';
   }, [value]);
 
-  // Cancel picker on unmount
+  // Cancel picker and pending file reads on unmount.
   useEffect(() => {
-    return () => { cancelElementPicker(); };
+    return () => {
+      cancelElementPicker();
+      pendingFileReadsRef.current!.cancel();
+    };
   }, []);
 
   // Cancel picker on Esc key (sidepanel has focus, not the page)
@@ -311,6 +321,10 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   }, [isPicking]);
 
   const canSend = hasSendableChatContent(value, attachments.length);
+  const attachmentCapacityReached = availableAttachmentSlots(
+    attachments.length,
+    pendingFileReadCount,
+  ) <= 0;
 
   // Recorder integration. The captured session lands in attachments via
   // the channel subscription below — NOT via `recorder.stop()`'s return
@@ -321,7 +335,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   // delivery / one fast reconnect retry. Once the prompt is dispatched,
   // the composer becomes editable again while the agent replies.
   const isDispatchingRef = useRef(false);
-  const isWaitingToDispatchRef = useRef(false);
   const [isDispatching, setIsDispatching] = useState(false);
 
   useEffect(() => {
@@ -335,6 +348,20 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   useEffect(() => {
     attachmentsRef.current = attachments;
   }, [attachments]);
+
+  const remainingAttachmentSlots = () => availableAttachmentSlots(
+    attachmentsRef.current.length,
+    pendingFileReadsRef.current!.pendingCount,
+  );
+
+  const appendAttachment = (attachment: Attachment): boolean => {
+    const current = attachmentsRef.current;
+    const next = appendAttachmentWithinLimit(current, attachment);
+    if (next === current) return false;
+    attachmentsRef.current = next;
+    setAttachments(next);
+    return true;
+  };
 
   // Subscribe to recorder sessions delivered by the background. Fires for
   // every finished recording (manual stop button, send-time auto-stop,
@@ -350,20 +377,19 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   // sees the new chip before dispatching `onSend`.
   useEffect(() => {
     return recorderChannel.subscribeSession((session) => {
-      const current = attachmentsRef.current;
-      if (current.length >= MAX_ATTACHMENT_COUNT) {
+      if (remainingAttachmentSlots() <= 0) {
         toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
         return;
       }
-      const next = [...current, recordingToAttachment(session)];
-      attachmentsRef.current = next;
-      setAttachments(next);
+      if (!appendAttachment(recordingToAttachment(session))) {
+        toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
+      }
     });
   }, []);
 
   const handleSend = async () => {
     if (!canSend) return;
-    if (isDispatchingRef.current || isWaitingToDispatchRef.current) return;
+    if (isDispatchingRef.current) return;
     if (!currentModel) {
       toast.error(t('chat.composer.needModel'), {
         action: onOpenSettings ? { label: t('chat.composer.goToSettings'), onClick: onOpenSettings } : undefined,
@@ -371,28 +397,25 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       return;
     }
 
-    // 发送前停止听写并把当前未定稿的 interim 就地清洗定稿，确保「正在说的那句」
-    // 一并发出、且 CJK 空格被清掉。
-    let outgoingText = value;
-    if (speechActive) {
-      outgoingText = finalizePendingInterim();
-      speech.stop();
-    }
-
-    // Snapshot the text BEFORE any await so a fast follow-up edit doesn't
-    // leak into the outgoing message.
-    const text = outgoingText.trim();
-    const dispatchSessionId = sessionIdRef.current;
-
-    isWaitingToDispatchRef.current = true;
+    isDispatchingRef.current = true;
+    setIsDispatching(true);
 
     try {
+      // 发送前停止听写并把当前未定稿的 interim 就地清洗定稿，确保「正在说的那句」
+      // 一并发出、且 CJK 空格被清掉。
+      let outgoingText = value;
+      if (speechActive) {
+        outgoingText = finalizePendingInterim();
+        speech.stop();
+      }
+
+      // Snapshot before awaiting accepted FileReader jobs. The dispatch lock
+      // blocks every producer, while the queue's own commits remain allowed.
+      const text = outgoingText.trim();
+      const dispatchSessionId = sessionIdRef.current;
+
       await pendingFileReadsRef.current!.waitForIdle();
       if (sessionIdRef.current !== dispatchSessionId) return;
-      if (isDispatchingRef.current) return;
-
-      isDispatchingRef.current = true;
-      setIsDispatching(true);
 
       if (recorder.isOwner) {
         // Pre-flight cap check: refuse to send if attachments are already
@@ -421,7 +444,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       setHistoryIndex(null);
       setDraft('');
     } finally {
-      isWaitingToDispatchRef.current = false;
       isDispatchingRef.current = false;
       setIsDispatching(false);
     }
@@ -626,6 +648,10 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       cancelElementPicker();
       return;
     }
+    if (remainingAttachmentSlots() <= 0) {
+      toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
+      return;
+    }
     setIsPicking(true);
     try {
       const result = await startElementPicker();
@@ -634,15 +660,15 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         case 'ok': {
           const att = result.attachment;
           // Deduplicate: same selector + same frameId
-          const isDuplicate = attachments.some(
+          const isDuplicate = attachmentsRef.current.some(
             (a) => a.type === 'element' && a.selector === att.selector && a.frameId === att.frameId,
           );
           if (isDuplicate) {
             toast.info(t('chat.composer.elementAdded'));
-          } else if (attachments.length >= MAX_ATTACHMENT_COUNT) {
+          } else if (remainingAttachmentSlots() <= 0) {
             toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
-          } else {
-            setAttachments((prev) => [...prev, att]);
+          } else if (!appendAttachment(att)) {
+            toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
           }
           break;
         }
@@ -675,7 +701,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       toast.warning(t('chat.composer.modelNoImage'));
       return;
     }
-    if (attachments.length >= MAX_ATTACHMENT_COUNT) {
+    if (remainingAttachmentSlots() <= 0) {
       toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
       return;
     }
@@ -683,11 +709,14 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       const dataUrl = await chrome.tabs.captureVisibleTab({ format: 'jpeg', quality: 85 });
       if (isDispatchingRef.current) return;
       if (!supportsImageRef.current) return;
+      if (remainingAttachmentSlots() <= 0) {
+        toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
+        return;
+      }
       const base64 = dataUrl.split(',', 2)[1] ?? '';
-      setAttachments((prev) => [
-        ...prev,
-        { type: 'image', source: 'screenshot', data: base64, mimeType: 'image/jpeg' },
-      ]);
+      if (!appendAttachment({ type: 'image', source: 'screenshot', data: base64, mimeType: 'image/jpeg' })) {
+        toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
+      }
     } catch (err) {
       toast.error(t('chat.composer.screenshotFailed'));
       console.error('[Screenshot]', err);
@@ -696,7 +725,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
 
   const handleFiles = (files: FileList | readonly File[]) => {
     if (isDispatchingRef.current || files.length === 0) return;
-    const remaining = MAX_ATTACHMENT_COUNT - attachmentsRef.current.length - pendingFileReadsRef.current!.pendingCount;
+    const remaining = remainingAttachmentSlots();
     if (remaining <= 0) {
       toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
       return;
@@ -735,9 +764,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
               toast.warning(t('chat.composer.modelNoImage'));
               return;
             }
-            const next = [...attachmentsRef.current, attachment];
-            attachmentsRef.current = next;
-            setAttachments(next);
+            appendAttachment(attachment);
           },
           onError: () => toast.error(t('chat.composer.readFileFailed', [file.name])),
         });
@@ -760,9 +787,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
             reader.readAsText(file);
           }),
           commit: attachment => {
-            const next = [...attachmentsRef.current, attachment];
-            attachmentsRef.current = next;
-            setAttachments(next);
+            appendAttachment(attachment);
           },
           onError: () => toast.error(t('chat.composer.readFileFailed', [file.name])),
         });
@@ -841,48 +866,59 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     // many screenshot tools also put text/html (filename / <img>) which we don't want in the textarea.
     if (!hasPlainText) e.preventDefault();
 
-    const remaining = MAX_ATTACHMENT_COUNT - attachments.length;
+    const remaining = remainingAttachmentSlots();
     if (remaining <= 0) {
       toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
       return;
     }
 
-    const filesToProcess = imageFiles.slice(0, remaining);
-    if (imageFiles.length > remaining) {
-      toast.warning(t('chat.composer.truncatedFiles', [remaining]));
-    }
-
-    for (const file of filesToProcess) {
+    const reads: PendingAttachmentRead<Attachment>[] = [];
+    for (const file of imageFiles) {
       if (file.size > MAX_IMAGE_SIZE) {
         toast.error(t('chat.composer.fileTooLarge', [file.name || 'image', formatBytes(MAX_IMAGE_SIZE)]));
         continue;
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (isDispatchingRef.current) return;
-        if (!supportsImageRef.current) return;
-        const dataUrl = reader.result as string;
-        const base64 = dataUrl.split(',', 2)[1] ?? '';
-        const mimeType = file.type || 'image/png';
-        setAttachments((prev) => {
-          if (prev.some((a) => a.type === 'image' && a.data === base64)) {
+      reads.push({
+        read: () => new Promise<Attachment>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = reader.result as string;
+            resolve({
+              type: 'image',
+              source: 'paste',
+              data: dataUrl.split(',', 2)[1] ?? '',
+              mimeType: file.type || 'image/png',
+              name: file.name || undefined,
+            });
+          };
+          reader.onerror = () => reject(reader.error ?? new Error(`Failed to read ${file.name || 'image'}`));
+          reader.readAsDataURL(file);
+        }),
+        commit: attachment => {
+          if (!supportsImageRef.current || attachment.type !== 'image') return;
+          if (attachmentsRef.current.some((a) => a.type === 'image' && a.data === attachment.data)) {
             // When the user pasted text, the image is likely a side-effect of selecting
             // rich content — silently skip instead of nagging.
             if (!hasPlainText) toast.info(t('chat.composer.imageAlreadyAdded'));
-            return prev;
+            return;
           }
-          if (prev.length >= MAX_ATTACHMENT_COUNT) return prev;
-          return [...prev, { type: 'image', source: 'paste', data: base64, mimeType, name: file.name || undefined }];
-        });
-      };
-      reader.onerror = () => toast.error(t('chat.composer.readFileFailed', [file.name || 'image']));
-      reader.readAsDataURL(file);
+          appendAttachment(attachment);
+        },
+        onError: () => toast.error(t('chat.composer.readFileFailed', [file.name || 'image'])),
+      });
+    }
+
+    const accepted = pendingFileReadsRef.current!.enqueue(attachmentsRef.current.length, reads);
+    if (reads.length > accepted) {
+      toast.warning(t('chat.composer.truncatedFiles', [accepted]));
     }
   };
 
   const removeAttachment = (index: number) => {
     if (isDispatchingRef.current) return;
-    setAttachments((prev) => prev.filter((_, i) => i !== index));
+    const next = attachmentsRef.current.filter((_, i) => i !== index);
+    attachmentsRef.current = next;
+    setAttachments(next);
   };
 
   return (
@@ -954,12 +990,14 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
             size="icon-xs"
             title={isPicking ? t('chat.composer.cancelPick') : t('chat.composer.pickElement')}
             onClick={handlePickElement}
-            disabled={isDispatching}
+            disabled={isDispatching || (!isPicking && attachmentCapacityReached)}
             className={`size-7 ${isPicking ? 'bg-primary/15 text-primary hover:bg-primary/25 hover:text-primary' : ''}`}
           >
             <MousePointer2 className="size-3.5" />
           </Button>
-          <RecordButton disabled={isDispatching} />
+          <RecordButton
+            disabled={isDispatching || attachmentCapacityReached}
+          />
           <Tooltip>
             <TooltipTrigger asChild>
               <span
@@ -970,7 +1008,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
                   variant="ghost"
                   size="icon-xs"
                   onClick={handleScreenshot}
-                  disabled={isDispatching || !supportsImage}
+                  disabled={isDispatching || attachmentCapacityReached || !supportsImage}
                   className="size-7"
                 >
                   <Camera className="size-3.5" />
@@ -981,7 +1019,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
               {supportsImage ? t('chat.composer.screenshot') : t('chat.composer.modelNoImage')}
             </TooltipContent>
           </Tooltip>
-          <Button variant="ghost" size="icon-xs" title={t('chat.composer.uploadFile')} onClick={() => fileInputRef.current?.click()} disabled={isDispatching} className="size-7">
+          <Button variant="ghost" size="icon-xs" title={t('chat.composer.uploadFile')} onClick={() => fileInputRef.current?.click()} disabled={isDispatching || attachmentCapacityReached} className="size-7">
             <Paperclip className="size-3.5" />
           </Button>
           <input
@@ -990,7 +1028,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
             multiple
             accept={`${supportsImage ? 'image/*,' : ''}.txt,.md,.csv,.tsv,.log,.js,.ts,.jsx,.tsx,.mjs,.cjs,.py,.java,.c,.cpp,.h,.hpp,.go,.rs,.rb,.php,.sh,.bash,.sql,.yaml,.yml,.toml,.ini,.cfg,.json,.xml,.html,.htm,.css,.scss,.less,.env,.gitignore,.editorconfig`}
             className="hidden"
-            disabled={isDispatching}
+            disabled={isDispatching || attachmentCapacityReached}
             onChange={handleFileUpload}
           />
           <Button
