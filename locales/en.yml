@@ -419,6 +419,7 @@ chat:
     cancelPick: "Cancel pick"
     screenshot: "Screenshot"
     uploadFile: "Upload file"
+    dropFiles: "Drop files to attach"
     mobileMode: "Mobile mode"
     needModel: "Please select an AI model first"
     goToSettings: "Go to settings"

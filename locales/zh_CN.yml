@@ -415,6 +415,7 @@ chat:
     cancelPick: "取消选择"
     screenshot: "截图"
     uploadFile: "上传文件"
+    dropFiles: "拖放文件以添加附件"
     mobileMode: "移动端模式"
     needModel: "请先选择一个 AI 模型"
     goToSettings: "前往设置"

@@ -23,7 +23,8 @@ import { CEBIAN_PROMPTS_DIR } from '@/lib/persistence/vfs-paths';
 import {
   MAX_ATTACHMENT_COUNT, MAX_IMAGE_SIZE, MAX_TEXT_FILE_SIZE,
   RECORDING_MIME,
-  isImageFile, isTextFile,
+  getFileDragTransition, hasFileDataTransfer, isImageFile, isTextFile,
+  type FileDragEvent,
   type Attachment,
 } from '@/lib/agent/attachments';
 import { recordingToAttachment } from '@/lib/recorder/to-attachment';
@@ -73,6 +74,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   const [prompts, setPrompts] = useState<PromptMeta[]>([]);
   const [selectedPromptIndex, setSelectedPromptIndex] = useState(0);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [isFileDragging, setIsFileDragging] = useState(false);
   // Mirror of `attachments` for synchronous reads after an await. The
   // recorder's `subscribeSession` callback fires synchronously when the
   // BG delivers a session, but React state isn't flushed by the time
@@ -88,6 +90,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   const { isActiveTabMobile, toggle: toggleMobile } = useMobileEmulation();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileDragDepthRef = useRef(0);
   const slashMenuRef = useRef<HTMLDivElement>(null);
   const sessionIdRef = useRef<string | null>(sessionId ?? null);
   sessionIdRef.current = sessionId ?? null;
@@ -313,6 +316,12 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   // the composer becomes editable again while the agent replies.
   const isDispatchingRef = useRef(false);
   const [isDispatching, setIsDispatching] = useState(false);
+
+  useEffect(() => {
+    if (!isDispatching) return;
+    fileDragDepthRef.current = 0;
+    setIsFileDragging(false);
+  }, [isDispatching]);
 
   // Keep the ref in sync with state so any post-await reader sees the
   // most-recent attachments without depending on a re-render.
@@ -670,18 +679,11 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     }
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (isDispatchingRef.current) {
-      e.target.value = '';
-      return;
-    }
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
+  const handleFiles = (files: FileList | readonly File[]) => {
+    if (isDispatchingRef.current || files.length === 0) return;
     const remaining = MAX_ATTACHMENT_COUNT - attachments.length;
     if (remaining <= 0) {
       toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
-      e.target.value = '';
       return;
     }
 
@@ -734,9 +736,47 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         toast.error(t('chat.composer.unsupportedFileType', [file.name]));
       }
     }
+  };
 
-    // Reset input so the same file can be selected again
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files) handleFiles(files);
+    // Reset input so the same file can be selected again.
     e.target.value = '';
+  };
+
+  const applyFileDragTransition = (
+    event: React.DragEvent<HTMLDivElement>,
+    eventType: FileDragEvent,
+  ) => {
+    const transition = getFileDragTransition(
+      eventType,
+      hasFileDataTransfer(event.dataTransfer),
+      isDispatchingRef.current,
+      fileDragDepthRef.current,
+    );
+    if (transition.preventDefault) event.preventDefault();
+    fileDragDepthRef.current = transition.depth;
+    setIsFileDragging(transition.active);
+    return transition;
+  };
+
+  const handleFileDragEnter = (event: React.DragEvent<HTMLDivElement>) => {
+    applyFileDragTransition(event, 'enter');
+  };
+
+  const handleFileDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    const transition = applyFileDragTransition(event, 'over');
+    if (transition.active) event.dataTransfer.dropEffect = 'copy';
+  };
+
+  const handleFileDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
+    applyFileDragTransition(event, 'leave');
+  };
+
+  const handleFileDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    const transition = applyFileDragTransition(event, 'drop');
+    if (transition.acceptFiles) handleFiles(event.dataTransfer.files);
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
@@ -846,7 +886,27 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         </div>
       )}
 
-      <div className="border border-border rounded-xl bg-card focus-within:border-border/80 focus-within:ring-2 focus-within:ring-primary/10 transition-all">
+      <div
+        onDragEnter={handleFileDragEnter}
+        onDragOver={handleFileDragOver}
+        onDragLeave={handleFileDragLeave}
+        onDrop={handleFileDrop}
+        className={`relative border rounded-xl bg-card transition-all focus-within:border-border/80 focus-within:ring-2 focus-within:ring-primary/10 ${
+          isFileDragging ? 'border-primary ring-2 ring-primary/30' : 'border-border'
+        }`}
+      >
+        <div className="sr-only" role="status" aria-live="polite">
+          {isFileDragging ? t('chat.composer.dropFiles') : ''}
+        </div>
+        {isFileDragging && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-background/90 text-sm font-medium text-primary"
+          >
+            <Paperclip className="mr-2 size-4" />
+            {t('chat.composer.dropFiles')}
+          </div>
+        )}
         {/* Top row: tools + attachments */}
         <div className="flex items-center gap-0.5 px-2.5 pt-2.5 pb-2">
           {/* Tool icons */}

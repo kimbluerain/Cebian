@@ -96,6 +96,56 @@ export function isImageFile(file: File): boolean {
   return IMAGE_MIME_TYPES.has(file.type);
 }
 
+/** Whether a drag payload contains files from the OS file manager. */
+export function hasFileDataTransfer(dataTransfer: Pick<DataTransfer, 'types'>): boolean {
+  return Array.from(dataTransfer.types).includes('Files');
+}
+
+export function updateFileDragDepth(depth: number, event: 'enter' | 'leave'): number {
+  return event === 'enter' ? depth + 1 : Math.max(0, depth - 1);
+}
+
+export type FileDragEvent = 'enter' | 'over' | 'leave' | 'drop';
+
+export interface FileDragTransition {
+  preventDefault: boolean;
+  depth: number;
+  active: boolean;
+  acceptFiles: boolean;
+}
+
+export function getFileDragTransition(
+  event: FileDragEvent,
+  hasFiles: boolean,
+  isDispatching: boolean,
+  depth: number,
+): FileDragTransition {
+  if (!hasFiles) {
+    return { preventDefault: false, depth, active: depth > 0, acceptFiles: false };
+  }
+
+  if (isDispatching) {
+    return { preventDefault: true, depth: 0, active: false, acceptFiles: false };
+  }
+
+  if (event === 'drop') {
+    return { preventDefault: true, depth: 0, active: false, acceptFiles: true };
+  }
+
+  const nextDepth = event === 'enter'
+    ? updateFileDragDepth(depth, 'enter')
+    : event === 'leave'
+      ? updateFileDragDepth(depth, 'leave')
+      : Math.max(1, depth);
+
+  return {
+    preventDefault: true,
+    depth: nextDepth,
+    active: nextDepth > 0,
+    acceptFiles: false,
+  };
+}
+
 // ─── Build LLM-ready content from attachments ───
 
 /**
@@ -162,5 +212,3 @@ export function extractImages(attachments: Attachment[]): ImageContent[] {
     .filter((a): a is ImageAttachment => a.type === 'image')
     .map(a => ({ type: 'image' as const, data: a.data, mimeType: a.mimeType }));
 }
-
-
