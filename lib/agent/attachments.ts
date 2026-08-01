@@ -96,6 +96,111 @@ export function isImageFile(file: File): boolean {
   return IMAGE_MIME_TYPES.has(file.type);
 }
 
+export function hasSendableChatContent(text: string, attachmentCount: number): boolean {
+  return text.trim().length > 0 || attachmentCount > 0;
+}
+
+export interface PendingAttachmentRead<T> {
+  read: () => Promise<T>;
+  commit: (value: T) => void;
+  onError?: (error: unknown) => void;
+}
+
+interface QueuedAttachmentRead<T> extends PendingAttachmentRead<T> {
+  generation: number;
+  settled: boolean;
+  value?: T;
+  error?: unknown;
+}
+
+/**
+ * Reserves attachment slots before asynchronous file reads start, then commits
+ * completed reads in selection order. Cancelling advances the generation so
+ * late FileReader callbacks from another session are ignored.
+ */
+export class PendingAttachmentReadQueue<T> {
+  private generation = 0;
+  private entries: QueuedAttachmentRead<T>[] = [];
+  private idleWaiters: Array<{ generation: number; resolve: () => void }> = [];
+
+  constructor(
+    private readonly limit: number,
+    private readonly onPendingChange?: (count: number) => void,
+  ) {}
+
+  get pendingCount(): number {
+    return this.entries.length;
+  }
+
+  enqueue(committedCount: number, reads: readonly PendingAttachmentRead<T>[]): number {
+    const available = Math.max(0, this.limit - committedCount - this.entries.length);
+    const accepted = reads.slice(0, available);
+    if (accepted.length === 0) return 0;
+
+    const generation = this.generation;
+    const queued = accepted.map<QueuedAttachmentRead<T>>(read => ({
+      ...read,
+      generation,
+      settled: false,
+    }));
+    this.entries.push(...queued);
+    this.onPendingChange?.(this.entries.length);
+
+    for (const entry of queued) {
+      void Promise.resolve()
+        .then(entry.read)
+        .then(
+          value => this.settle(entry, value),
+          error => this.settle(entry, undefined, error),
+        );
+    }
+    return accepted.length;
+  }
+
+  waitForIdle(): Promise<void> {
+    if (this.entries.length === 0) return Promise.resolve();
+    const generation = this.generation;
+    return new Promise(resolve => {
+      this.idleWaiters.push({ generation, resolve });
+    });
+  }
+
+  cancel(): void {
+    const cancelledGeneration = this.generation;
+    this.generation += 1;
+    this.entries = [];
+    this.onPendingChange?.(0);
+    this.resolveWaiters(cancelledGeneration);
+  }
+
+  private settle(entry: QueuedAttachmentRead<T>, value?: T, error?: unknown): void {
+    if (entry.generation !== this.generation) return;
+    entry.value = value;
+    entry.error = error;
+    entry.settled = true;
+    this.flushSettled();
+  }
+
+  private flushSettled(): void {
+    while (this.entries[0]?.settled) {
+      const entry = this.entries.shift()!;
+      if (entry.error === undefined) entry.commit(entry.value as T);
+      else entry.onError?.(entry.error);
+      this.onPendingChange?.(this.entries.length);
+    }
+    if (this.entries.length === 0) this.resolveWaiters(this.generation);
+  }
+
+  private resolveWaiters(generation: number): void {
+    const remaining: typeof this.idleWaiters = [];
+    for (const waiter of this.idleWaiters) {
+      if (waiter.generation === generation) waiter.resolve();
+      else remaining.push(waiter);
+    }
+    this.idleWaiters = remaining;
+  }
+}
+
 /** Whether a drag payload contains files from the OS file manager. */
 export function hasFileDataTransfer(dataTransfer: Pick<DataTransfer, 'types'>): boolean {
   return Array.from(dataTransfer.types).includes('Files');

@@ -23,9 +23,11 @@ import { CEBIAN_PROMPTS_DIR } from '@/lib/persistence/vfs-paths';
 import {
   MAX_ATTACHMENT_COUNT, MAX_IMAGE_SIZE, MAX_TEXT_FILE_SIZE,
   RECORDING_MIME,
-  getFileDragTransition, hasFileDataTransfer, isImageFile, isTextFile,
+  PendingAttachmentReadQueue, getFileDragTransition, hasFileDataTransfer, hasSendableChatContent,
+  isImageFile, isTextFile,
   type FileDragEvent,
   type Attachment,
+  type PendingAttachmentRead,
 } from '@/lib/agent/attachments';
 import { recordingToAttachment } from '@/lib/recorder/to-attachment';
 import { recorderChannel } from '@/lib/recorder/sidepanel-channel';
@@ -81,6 +83,10 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   // `await recorder.stop()` resumes — so we keep this ref so handleSend
   // can read the post-stop attachment list without waiting for a render.
   const attachmentsRef = useRef<Attachment[]>([]);
+  const pendingFileReadsRef = useRef<PendingAttachmentReadQueue<Attachment> | null>(null);
+  if (!pendingFileReadsRef.current) {
+    pendingFileReadsRef.current = new PendingAttachmentReadQueue(MAX_ATTACHMENT_COUNT);
+  }
   const [isPicking, setIsPicking] = useState(false);
   // History navigation: null = editing the current draft; otherwise points
   // into `userHistory`. `draft` stashes whatever the user had typed before
@@ -304,7 +310,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isPicking]);
 
-  const canSend = value.trim().length > 0;
+  const canSend = hasSendableChatContent(value, attachments.length);
 
   // Recorder integration. The captured session lands in attachments via
   // the channel subscription below — NOT via `recorder.stop()`'s return
@@ -315,6 +321,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   // delivery / one fast reconnect retry. Once the prompt is dispatched,
   // the composer becomes editable again while the agent replies.
   const isDispatchingRef = useRef(false);
+  const isWaitingToDispatchRef = useRef(false);
   const [isDispatching, setIsDispatching] = useState(false);
 
   useEffect(() => {
@@ -356,7 +363,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
 
   const handleSend = async () => {
     if (!canSend) return;
-    if (isDispatchingRef.current) return;
+    if (isDispatchingRef.current || isWaitingToDispatchRef.current) return;
     if (!currentModel) {
       toast.error(t('chat.composer.needModel'), {
         action: onOpenSettings ? { label: t('chat.composer.goToSettings'), onClick: onOpenSettings } : undefined,
@@ -377,10 +384,16 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     const text = outgoingText.trim();
     const dispatchSessionId = sessionIdRef.current;
 
-    isDispatchingRef.current = true;
-    setIsDispatching(true);
+    isWaitingToDispatchRef.current = true;
 
     try {
+      await pendingFileReadsRef.current!.waitForIdle();
+      if (sessionIdRef.current !== dispatchSessionId) return;
+      if (isDispatchingRef.current) return;
+
+      isDispatchingRef.current = true;
+      setIsDispatching(true);
+
       if (recorder.isOwner) {
         // Pre-flight cap check: refuse to send if attachments are already
         // full — otherwise the about-to-be-delivered recording would be
@@ -408,6 +421,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       setHistoryIndex(null);
       setDraft('');
     } finally {
+      isWaitingToDispatchRef.current = false;
       isDispatchingRef.current = false;
       setIsDispatching(false);
     }
@@ -418,6 +432,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   // previous session can't append into the new session's composer
   // （speech.stop 在空闲时是无副作用的 no-op）。
   useEffect(() => {
+    pendingFileReadsRef.current!.cancel();
     setHistoryIndex(null);
     setDraft('');
     interimSuffixRef.current = '';
@@ -681,18 +696,14 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
 
   const handleFiles = (files: FileList | readonly File[]) => {
     if (isDispatchingRef.current || files.length === 0) return;
-    const remaining = MAX_ATTACHMENT_COUNT - attachments.length;
+    const remaining = MAX_ATTACHMENT_COUNT - attachmentsRef.current.length - pendingFileReadsRef.current!.pendingCount;
     if (remaining <= 0) {
       toast.warning(t('chat.composer.maxAttachments', [MAX_ATTACHMENT_COUNT]));
       return;
     }
 
-    const filesToProcess = Array.from(files).slice(0, remaining);
-    if (files.length > remaining) {
-      toast.warning(t('chat.composer.truncatedFiles', [remaining]));
-    }
-
-    for (const file of filesToProcess) {
+    const reads: PendingAttachmentRead<Attachment>[] = [];
+    for (const file of Array.from(files)) {
       if (isImageFile(file)) {
         // 当前模型不支持多模态时，跳过图片文件（文本文件仍照常处理）。
         if (!supportsImage) {
@@ -703,38 +714,66 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
           toast.error(t('chat.composer.fileTooLarge', [file.name, formatBytes(MAX_IMAGE_SIZE)]));
           continue;
         }
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (isDispatchingRef.current) return;
-          if (!supportsImageRef.current) return;
-          const dataUrl = reader.result as string;
-          const base64 = dataUrl.split(',', 2)[1] ?? '';
-          const mimeType = file.type || 'image/png';
-          setAttachments((prev) => {
-            if (prev.length >= MAX_ATTACHMENT_COUNT) return prev;
-            return [...prev, { type: 'image', source: 'upload', data: base64, mimeType, name: file.name }];
-          });
-        };
-        reader.onerror = () => toast.error(t('chat.composer.readFileFailed', [file.name]));
-        reader.readAsDataURL(file);
+        reads.push({
+          read: () => new Promise<Attachment>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const dataUrl = reader.result as string;
+              resolve({
+                type: 'image',
+                source: 'upload',
+                data: dataUrl.split(',', 2)[1] ?? '',
+                mimeType: file.type || 'image/png',
+                name: file.name,
+              });
+            };
+            reader.onerror = () => reject(reader.error ?? new Error(`Failed to read ${file.name}`));
+            reader.readAsDataURL(file);
+          }),
+          commit: attachment => {
+            if (!supportsImageRef.current) {
+              toast.warning(t('chat.composer.modelNoImage'));
+              return;
+            }
+            const next = [...attachmentsRef.current, attachment];
+            attachmentsRef.current = next;
+            setAttachments(next);
+          },
+          onError: () => toast.error(t('chat.composer.readFileFailed', [file.name])),
+        });
       } else if (isTextFile(file.name)) {
         if (file.size > MAX_TEXT_FILE_SIZE) {
           toast.error(t('chat.composer.fileTooLarge', [file.name, formatBytes(MAX_TEXT_FILE_SIZE)]));
           continue;
         }
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (isDispatchingRef.current) return;
-          setAttachments((prev) => {
-            if (prev.length >= MAX_ATTACHMENT_COUNT) return prev;
-            return [...prev, { type: 'file', content: reader.result as string, name: file.name, mimeType: file.type || 'text/plain', size: file.size }];
-          });
-        };
-        reader.onerror = () => toast.error(t('chat.composer.readFileFailed', [file.name]));
-        reader.readAsText(file);
+        reads.push({
+          read: () => new Promise<Attachment>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({
+              type: 'file',
+              content: reader.result as string,
+              name: file.name,
+              mimeType: file.type || 'text/plain',
+              size: file.size,
+            });
+            reader.onerror = () => reject(reader.error ?? new Error(`Failed to read ${file.name}`));
+            reader.readAsText(file);
+          }),
+          commit: attachment => {
+            const next = [...attachmentsRef.current, attachment];
+            attachmentsRef.current = next;
+            setAttachments(next);
+          },
+          onError: () => toast.error(t('chat.composer.readFileFailed', [file.name])),
+        });
       } else {
         toast.error(t('chat.composer.unsupportedFileType', [file.name]));
       }
+    }
+
+    const accepted = pendingFileReadsRef.current!.enqueue(attachmentsRef.current.length, reads);
+    if (reads.length > accepted) {
+      toast.warning(t('chat.composer.truncatedFiles', [accepted]));
     }
   };
 
