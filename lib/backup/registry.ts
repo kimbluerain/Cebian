@@ -13,6 +13,7 @@ import {
   customProviders,
   userInstructions,
   themePreference,
+  vfsOpenPreferenceV1,
   lastSelectedThinkingLevel,
   mcpServers,
   providerCredentials,
@@ -287,6 +288,7 @@ export const BACKUP_REGISTRY: BackupEntry<any>[] = [
   }),
   entry({ item: userInstructions, storageClass: 'settings' }),
   entry({ item: themePreference, storageClass: 'settings' }),
+  entry({ item: vfsOpenPreferenceV1, storageClass: 'settings' }),
   entry({ item: lastSelectedThinkingLevel, storageClass: 'settings' }),
   entry({
     item: mcpServers,

@@ -144,6 +144,15 @@ export const themePreference = storage.defineItem<'dark' | 'light' | 'system'>(
   { fallback: 'system' },
 );
 
+export type VfsOpenPreference = 'smart' | 'preview' | 'source';
+
+/** Versioned independently because document renderer capabilities will grow
+ * over time and may need a migration without disturbing general settings. */
+export const vfsOpenPreferenceV1 = storage.defineItem<VfsOpenPreference>(
+  'local:vfsOpenPreference:v1',
+  { fallback: 'smart' },
+);
+
 export const userInstructions = storage.defineItem<string>(
   'local:userInstructions',
   { fallback: '' },
