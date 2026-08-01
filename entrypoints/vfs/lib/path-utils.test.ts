@@ -14,6 +14,43 @@ describe('classifyFile', () => {
     expect(pathUtils.classifyFile('README')).toBe('text');
     expect(pathUtils.classifyFile('mystery')).toBe('unknown');
   });
+
+  it('recognizes common source, config, dotfiles, and extensionless text files', () => {
+    for (const name of [
+      'Component.vue',
+      'Widget.svelte',
+      'guide.mdx',
+      '.npmrc',
+      '.editorconfig',
+      '.prettierrc',
+      'Package.swift',
+      'main.tf',
+      'yarn.lock',
+      'Gemfile',
+      'Procfile',
+    ]) {
+      expect(pathUtils.classifyFile(name), name).toBe('text');
+    }
+    expect(pathUtils.classifyFile('unknown.payload')).toBe('unknown');
+    expect(pathUtils.classifyFile('program.exe')).toBe('unknown');
+    expect(pathUtils.classifyFile('mystery')).toBe('unknown');
+  });
+});
+
+describe('decodePreviewText', () => {
+  const decodePreviewText = (
+    pathUtils as unknown as { decodePreviewText?: (bytes: Uint8Array) => string | null }
+  ).decodePreviewText;
+
+  it('decodes valid UTF-8 bytes without changing their contents', () => {
+    expect(decodePreviewText).toBeTypeOf('function');
+    expect(decodePreviewText?.(new TextEncoder().encode('hello, 世界'))).toBe('hello, 世界');
+  });
+
+  it('rejects malformed UTF-8 instead of producing replacement characters', () => {
+    expect(decodePreviewText).toBeTypeOf('function');
+    expect(decodePreviewText?.(new Uint8Array([0x66, 0x80, 0x6f]))).toBeNull();
+  });
 });
 
 describe('resolveMarkdownOpenMode', () => {

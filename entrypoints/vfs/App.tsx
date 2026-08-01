@@ -9,7 +9,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/sonner';
 import { t } from '@/lib/i18n';
 import { applyTheme, resolveTheme } from './lib/theme';
-import { MAX_PREVIEW_BYTES, classifyFile, fileExtension, getHashPath, getRequestedAnchor, isWorkspacesRoot, navigateTo, workspaceUuidOf } from './lib/path-utils';
+import { MAX_PREVIEW_BYTES, classifyFile, decodePreviewText, fileExtension, getHashPath, getRequestedAnchor, isWorkspacesRoot, navigateTo, workspaceUuidOf } from './lib/path-utils';
 import { mimeFor } from '@/lib/content/mime';
 import { zipDirectory, zipNameFor } from './lib/download';
 import { resolveWorkspaceLabels } from './lib/session-labels';
@@ -139,9 +139,12 @@ export default function App() {
         let media: FileMedia;
 
         if (klass === 'text' || klass === 'markdown') {
-          const raw = (await vfs.readFile(p, 'utf8')) as unknown as string;
+          const raw = (await vfs.readFile(p)) as unknown as Uint8Array;
           if (myId !== loadIdRef.current) return;
-          media = { type: klass, content: raw, size: st.size };
+          const content = decodePreviewText(raw);
+          media = content === null
+            ? { type: 'unknown', size: st.size }
+            : { type: klass, content, size: st.size };
         } else if (klass === 'pdf') {
           const data = (await vfs.readFile(p)) as unknown as Uint8Array;
           if (myId !== loadIdRef.current) return;

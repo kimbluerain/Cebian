@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as renderer from './MarkdownRenderer';
+import { parseVfsLocation } from '@/entrypoints/vfs/lib/path-utils';
 
 type ResolveMarkdownHref = (href: string, currentVfsPath?: string) => string | undefined;
 
@@ -10,7 +11,7 @@ const markdownHeadingId = (
   renderer as unknown as { markdownHeadingId?: (text: string) => string }
 ).markdownHeadingId;
 const markdownLinkTarget = (
-  renderer as unknown as { markdownLinkTarget?: (href: string) => '_self' | '_blank' }
+  renderer as unknown as { markdownLinkTarget?: (href: string, currentVfsPath?: string) => '_self' | '_blank' }
 ).markdownLinkTarget;
 const extractVfsPath = (
   renderer as unknown as { extractVfsPath?: (src: string) => string | null }
@@ -30,7 +31,16 @@ describe('resolveMarkdownHref', () => {
     expect(resolveMarkdownHref?.('#/workspaces/session/report.md', source)).toMatch(/vfs\.html#\/workspaces\/session\/report\.md$/);
     expect(resolveMarkdownHref?.('#/tmp/export.csv', source)).toMatch(/vfs\.html#\/tmp\/export\.csv$/);
     expect(resolveMarkdownHref?.('#results', source)).toMatch(/vfs\.html\?anchor=results#\/workspaces\/session\/docs\/readme\.md$/);
-    expect(resolveMarkdownHref?.('guide.md#install', source)).toMatch(/vfs\.html#\/workspaces\/session\/docs\/guide\.md$/);
+    expect(resolveMarkdownHref?.('guide.md#install', source)).toMatch(/vfs\.html\?anchor=install#\/workspaces\/session\/docs\/guide\.md$/);
+  });
+
+  it('keeps cross-document fragments out of the routed VFS path', () => {
+    const resolved = resolveMarkdownHref?.('guide.md#install', source);
+    const url = new URL(resolved!);
+    expect(parseVfsLocation(url.hash, url.search)).toEqual({
+      path: '/workspaces/session/docs/guide.md',
+      anchor: 'install',
+    });
   });
 
   it('preserves a current-document anchor when the rendered URL is normalized again', () => {
@@ -63,8 +73,13 @@ describe('rendered VFS targets', () => {
   it('keeps current-document anchors in the same tab', () => {
     const anchorUrl = resolveMarkdownHref?.('#results', '/tmp/readme.md');
     expect(markdownLinkTarget).toBeTypeOf('function');
-    expect(markdownLinkTarget?.(anchorUrl!)).toBe('_self');
-    expect(markdownLinkTarget?.('https://example.com')).toBe('_blank');
+    expect(markdownLinkTarget?.(anchorUrl!, '/tmp/readme.md')).toBe('_self');
+    expect(markdownLinkTarget?.('https://example.com', '/tmp/readme.md')).toBe('_blank');
+  });
+
+  it('opens cross-document anchors in a new tab', () => {
+    const crossDocumentUrl = resolveMarkdownHref?.('guide.md#install', '/tmp/readme.md');
+    expect(markdownLinkTarget?.(crossDocumentUrl!, '/tmp/readme.md')).toBe('_blank');
   });
 
   it('extracts VFS image paths outside home and workspaces', () => {

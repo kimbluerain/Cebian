@@ -4,7 +4,7 @@ import { CopyButton } from '@/components/common/CopyButton';
 import { MarkdownRenderer } from '@/components/common/MarkdownRenderer';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { parseFrontmatter } from '@/lib/content/frontmatter';
-import { createPdfPreviewController } from '@/lib/content/pdf-loader';
+import { createPdfPreviewController, resolvePdfRenderScale, type PdfIntrinsicMeasurement } from '@/lib/content/pdf-loader';
 import { t } from '@/lib/i18n';
 import { fileExtension, formatSize, pickFileIcon, resolveMarkdownOpenMode, type VfsOpenPreference } from '../lib/path-utils';
 import type { FileMedia } from '../types';
@@ -237,6 +237,7 @@ function PdfFileView({ media, renderHeader }: {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<ReturnType<typeof createPdfPreviewController> | null>(null);
+  const loadedDocumentRef = useRef<Uint8Array | null>(null);
   const passwordUpdateRef = useRef<((password: string) => void) | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'password' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -245,7 +246,7 @@ function PdfFileView({ media, renderHeader }: {
   const [zoom, setZoom] = useState(1);
   const [fitWidth, setFitWidth] = useState(true);
   const [containerWidth, setContainerWidth] = useState(0);
-  const [intrinsicWidth, setIntrinsicWidth] = useState(0);
+  const [intrinsicMeasurement, setIntrinsicMeasurement] = useState<PdfIntrinsicMeasurement | null>(null);
   const [rendering, setRendering] = useState(false);
   const [password, setPassword] = useState('');
   const [passwordReason, setPasswordReason] = useState(1);
@@ -254,6 +255,8 @@ function PdfFileView({ media, renderHeader }: {
     let live = true;
     const controller = createPdfPreviewController(media.data);
     controllerRef.current = controller;
+    loadedDocumentRef.current = null;
+    setIntrinsicMeasurement(null);
     setStatus('loading');
     controller.load((updatePassword, reason) => {
       if (!live) return;
@@ -262,6 +265,7 @@ function PdfFileView({ media, renderHeader }: {
       setStatus('password');
     }).then((count) => {
       if (!live) return;
+      loadedDocumentRef.current = media.data;
       setPageCount(count);
       setPage(1);
       setStatus('ready');
@@ -273,6 +277,7 @@ function PdfFileView({ media, renderHeader }: {
     return () => {
       live = false;
       controllerRef.current = null;
+      loadedDocumentRef.current = null;
       void controller.destroy();
     };
   }, [media.data]);
@@ -287,17 +292,26 @@ function PdfFileView({ media, renderHeader }: {
     return () => observer.disconnect();
   }, [status]);
 
-  const renderScale = fitWidth && intrinsicWidth && containerWidth
-    ? Math.max(0.25, Math.min(3, (containerWidth - 24) / intrinsicWidth))
-    : zoom;
+  const renderScale = resolvePdfRenderScale(
+    fitWidth,
+    containerWidth,
+    zoom,
+    { document: media.data, page },
+    intrinsicMeasurement,
+  );
 
   useEffect(() => {
-    if (status !== 'ready' || !canvasRef.current || !controllerRef.current) return;
+    if (
+      status !== 'ready' ||
+      !canvasRef.current ||
+      !controllerRef.current ||
+      loadedDocumentRef.current !== media.data
+    ) return;
     let live = true;
     setRendering(true);
     controllerRef.current.renderPage(page, canvasRef.current, renderScale).then(({ width }) => {
       if (!live || width <= 0) return;
-      if (!intrinsicWidth) setIntrinsicWidth(width / renderScale);
+      setIntrinsicMeasurement({ document: media.data, page, width: width / renderScale });
     }).catch((reason) => {
       if (!live) return;
       setError(reason instanceof Error ? reason.message : String(reason));
@@ -306,7 +320,7 @@ function PdfFileView({ media, renderHeader }: {
       if (live) setRendering(false);
     });
     return () => { live = false; };
-  }, [status, page, renderScale, intrinsicWidth]);
+  }, [status, page, renderScale, media.data]);
 
   function submitPassword(event: React.FormEvent) {
     event.preventDefault();

@@ -23,14 +23,19 @@ export const TEXT_EXTS = new Set([
   'txt', 'text', 'log', 'csv', 'tsv',
   'json', 'jsonl', 'ndjson', 'yaml', 'yml', 'toml', 'xml',
   'html', 'htm', 'css', 'scss', 'sass', 'less',
-  'js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx',
+  'js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'vue', 'svelte', 'astro', 'mdx',
   'py', 'rb', 'go', 'rs', 'java', 'kt', 'kts', 'c', 'cc', 'cpp', 'h', 'hpp', 'cs',
+  'swift', 'php', 'lua', 'r', 'dart', 'ex', 'exs', 'erl', 'hrl', 'clj', 'cljs',
+  'scala', 'groovy', 'gradle', 'proto', 'tf', 'hcl',
   'sh', 'bash', 'zsh', 'fish', 'ps1', 'sql', 'graphql', 'gql',
-  'ini', 'cfg', 'conf', 'env', 'properties', 'gitignore',
+  'ini', 'cfg', 'conf', 'env', 'properties', 'lock',
+  'gitignore', 'gitattributes', 'dockerignore', 'npmrc', 'nvmrc', 'editorconfig',
+  'prettierrc', 'eslintrc', 'stylelintrc', 'babelrc', 'browserslistrc',
 ]);
 
 export const TEXT_FILENAMES = new Set([
   'readme', 'license', 'copying', 'changelog', 'dockerfile', 'makefile',
+  'gemfile', 'rakefile', 'procfile', 'vagrantfile', 'brewfile', 'justfile',
 ]);
 
 /** Extensions recognized as inline-renderable media. */
@@ -61,6 +66,15 @@ export function classifyFile(name: string): FileClass {
   if (BINARY_EXTS.has(ext)) return 'binary';
   if (TEXT_EXTS.has(ext) || (!ext && TEXT_FILENAMES.has(name.toLowerCase()))) return 'text';
   return 'unknown';
+}
+
+/** Decode previewable text without silently substituting malformed bytes. */
+export function decodePreviewText(bytes: Uint8Array): string | null {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
 }
 
 export type VfsOpenPreference = 'smart' | 'preview' | 'source';

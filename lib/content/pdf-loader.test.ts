@@ -15,6 +15,17 @@ type CreateController = (
 const createPdfPreviewController = (
   pdfLoader as unknown as { createPdfPreviewController?: CreateController }
 ).createPdfPreviewController;
+const resolvePdfRenderScale = (
+  pdfLoader as unknown as {
+    resolvePdfRenderScale?: (
+      fitWidth: boolean,
+      containerWidth: number,
+      zoom: number,
+      current: { document: object; page: number },
+      measurement: { document: object; page: number; width: number } | null,
+    ) => number;
+  }
+).resolvePdfRenderScale;
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -149,5 +160,25 @@ describe('createPdfPreviewController', () => {
     expect(renderTask.cancel).toHaveBeenCalledOnce();
     expect(page.cleanup).toHaveBeenCalledOnce();
     expect(loadingTask.destroy).toHaveBeenCalledOnce();
+  });
+});
+
+describe('resolvePdfRenderScale', () => {
+  it('uses an intrinsic width only for the document and page that measured it', () => {
+    expect(resolvePdfRenderScale).toBeTypeOf('function');
+    const firstDocument = {};
+    const secondDocument = {};
+    const measurement = { document: firstDocument, page: 1, width: 1000 };
+
+    expect(resolvePdfRenderScale?.(true, 524, 1, { document: firstDocument, page: 1 }, measurement)).toBe(0.5);
+    expect(resolvePdfRenderScale?.(true, 524, 1, { document: firstDocument, page: 2 }, measurement)).toBe(1);
+    expect(resolvePdfRenderScale?.(true, 524, 1, { document: secondDocument, page: 1 }, measurement)).toBe(1);
+    expect(resolvePdfRenderScale?.(
+      true,
+      524,
+      1,
+      { document: firstDocument, page: 2 },
+      { document: firstDocument, page: 2, width: 500 },
+    )).toBe(1);
   });
 });

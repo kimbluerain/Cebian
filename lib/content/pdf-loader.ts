@@ -44,6 +44,33 @@ export interface PdfPreviewController {
   destroy(): Promise<void>;
 }
 
+export interface PdfIntrinsicMeasurement {
+  document: object;
+  page: number;
+  width: number;
+}
+
+/** Fit measurements are valid only for the exact PDF object and page. */
+export function resolvePdfRenderScale(
+  fitWidth: boolean,
+  containerWidth: number,
+  zoom: number,
+  current: { document: object; page: number },
+  measurement: PdfIntrinsicMeasurement | null,
+): number {
+  if (
+    !fitWidth ||
+    !containerWidth ||
+    !measurement ||
+    measurement.document !== current.document ||
+    measurement.page !== current.page ||
+    measurement.width <= 0
+  ) {
+    return zoom;
+  }
+  return Math.max(0.25, Math.min(3, (containerWidth - 24) / measurement.width));
+}
+
 /** Singleton promise — concurrent callers share the same initialization. */
 let modulePromise: Promise<PdfJs> | null = null;
 

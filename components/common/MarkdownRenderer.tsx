@@ -115,9 +115,7 @@ function vfsDocumentUrl(path: string, anchor?: string): string {
   return base ? `${base}${query}${route}` : `${query}${route}`;
 }
 
-/** Resolve a Markdown target against the directory containing a VFS source.
- * Cross-document fragments are intentionally ignored in the MVP; only a bare
- * `#heading` requests an anchor, carried separately from the VFS path. */
+/** Resolve a Markdown target against the directory containing a VFS source. */
 export function resolveMarkdownHref(href: string | undefined, currentVfsPath?: string): string | undefined {
   if (!href) return href;
   href = href.trim();
@@ -127,7 +125,8 @@ export function resolveMarkdownHref(href: string | undefined, currentVfsPath?: s
   // Case 1: bare absolute VFS hash.
   if (href.startsWith('#/')) {
     try {
-      return vfsDocumentUrl(safeDecodeURIComponent(href.slice(1)));
+      const { path, anchor } = splitMarkdownTarget(href.slice(1));
+      return vfsDocumentUrl(safeDecodeURIComponent(path), anchor);
     } catch {
       return href;
     }
@@ -188,16 +187,25 @@ export function resolveMarkdownHref(href: string | undefined, currentVfsPath?: s
   if (href.startsWith('//')) return undefined;
 
   if (currentVfsPath && href.startsWith('/')) {
-    return vfsDocumentUrl(normalizeVfsMarkdownPath(href));
+    const { path, anchor } = splitMarkdownTarget(href);
+    return vfsDocumentUrl(normalizeVfsMarkdownPath(path), anchor);
   }
 
   if (currentVfsPath && !/^[a-z][a-z\d+.-]*:/i.test(href)) {
-    const pathOnly = href.split('#', 1)[0].split('?', 1)[0];
+    const { path, anchor } = splitMarkdownTarget(href);
+    const pathOnly = path.split('?', 1)[0];
     const baseDir = currentVfsPath.slice(0, currentVfsPath.lastIndexOf('/') + 1);
-    return vfsDocumentUrl(normalizeVfsMarkdownPath(baseDir + pathOnly));
+    return vfsDocumentUrl(normalizeVfsMarkdownPath(baseDir + pathOnly), anchor);
   }
 
   return href;
+}
+
+function splitMarkdownTarget(target: string): { path: string; anchor?: string } {
+  const fragmentAt = target.indexOf('#');
+  if (fragmentAt < 0) return { path: target };
+  const anchor = safeDecodeURIComponent(target.slice(fragmentAt + 1));
+  return { path: target.slice(0, fragmentAt), anchor: anchor || undefined };
 }
 
 function normalizeVfsMarkdownPath(path: string): string {
@@ -572,7 +580,7 @@ function MarkdownLink({ href, children, ...props }: React.ComponentPropsWithoutR
   const currentVfsPath = useContext(MarkdownVfsPathContext);
   const resolved = resolveMarkdownHref(href, currentVfsPath);
   if (!resolved) return <span className="text-muted-foreground">{children}</span>;
-  const target = markdownLinkTarget(resolved);
+  const target = markdownLinkTarget(resolved, currentVfsPath);
   return (
     <a href={resolved} target={target} rel={target === '_blank' ? 'noopener noreferrer' : undefined} className="text-info underline underline-offset-2 hover:text-info/80" {...props}>
       {children}
@@ -580,9 +588,14 @@ function MarkdownLink({ href, children, ...props }: React.ComponentPropsWithoutR
   );
 }
 
-export function markdownLinkTarget(href: string): '_self' | '_blank' {
+export function markdownLinkTarget(href: string, currentVfsPath?: string): '_self' | '_blank' {
   const base = extensionUrl('vfs.html');
-  return (base && href.startsWith(`${base}?anchor=`)) || (!base && href.startsWith('?anchor='))
+  const isAnchoredVfsUrl = (base && href.startsWith(`${base}?anchor=`)) || (!base && href.startsWith('?anchor='));
+  if (!isAnchoredVfsUrl) return '_blank';
+  if (!currentVfsPath) return '_self';
+  const hashAt = href.indexOf('#');
+  if (hashAt < 0) return '_blank';
+  return normalizeVfsMarkdownPath(href.slice(hashAt + 1)) === normalizeVfsMarkdownPath(currentVfsPath)
     ? '_self'
     : '_blank';
 }
